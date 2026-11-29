@@ -1,29 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
 import Link from "next/link";
 import { useCategories } from "@/modules/home/hooks/useGetCategories";
-import { AxiosError } from "axios";
-import { ApiErrorResponse } from "@/types";
-import { toast } from "sonner";
 import { ArrowLeft, Grid3X3 } from "lucide-react";
 import { getCategoryIcon } from "@/utils/icon-map";
 import { Button } from "@/components/ui/button";
 
 const CategoriesSection = () => {
-  const { data: categories, isLoading, isError, error } = useCategories();
-
-  useEffect(() => {
-    if (isError && error) {
-      let errorMessage = "خطا در دریافت دسته‌بندی‌ها";
-      if (error instanceof AxiosError && error.response?.data) {
-        const apiError = error.response.data as ApiErrorResponse;
-        errorMessage = apiError.message || errorMessage;
-      }
-
-      toast.error(errorMessage);
-    }
-  }, [isError, error]);
+  const { data: categories, isLoading } = useCategories();
 
   return (
     <section className="py-16 md:py-24 relative">
@@ -63,11 +47,9 @@ const CategoriesSection = () => {
           </div>
         )}
 
-        {!isLoading && (isError || !categories || categories.length === 0) && (
-          <div className="text-center py-12 bg-card border border-border rounded-2xl">
-            <p className="text-muted-foreground font-medium">
-              {isError ? "خطا در بارگذاری دسته‌بندی‌ها" : "هنوز دسته‌بندی‌ای ثبت نشده است."}
-            </p>
+        {!isLoading && (!categories || categories.length === 0) && (
+          <div className="text-center py-12 bg-card border border-border rounded-sm">
+            <p className="text-muted-foreground font-medium">هنوز دسته‌بندی‌ای ثبت نشده است.</p>
           </div>
         )}
 

@@ -49,7 +49,6 @@ const SearchWithPreview = ({ isMobile = false, onClose }: SearchWithPreviewProps
     if (onClose) onClose();
   };
 
-  // ظاهر موبایل
   if (isMobile) {
     return (
       <form onSubmit={handleSubmit} className="flex items-center gap-3 relative w-full">
@@ -117,7 +116,6 @@ const SearchWithPreview = ({ isMobile = false, onClose }: SearchWithPreviewProps
     );
   }
 
-  // ظاهر دسکتاپ
   return (
     <div ref={containerRef} className="flex-1 h-full relative">
       <form onSubmit={handleSubmit} className="w-full h-full">
@@ -134,7 +132,7 @@ const SearchWithPreview = ({ isMobile = false, onClose }: SearchWithPreviewProps
               setShowPreview(true);
             }}
             onFocus={() => setShowPreview(true)}
-            className="bg-secondary/50 border-border/30 focus:border-primary transition-colors text-base rounded-xl"
+            className="border-border/30 focus:border-primary transition-colors text-base rounded-xl"
           />
           {isLoading && searchTerm.length >= 2 && (
             <div className="ml-3 flex items-center">

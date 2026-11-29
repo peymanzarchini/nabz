@@ -1,5 +1,7 @@
 export type SpecFieldType = "string" | "number" | "dropdown" | "boolean";
 
+export type SpecValue = string | number | boolean | null;
+
 export interface SpecFieldSchema {
   label: string;
   type: SpecFieldType;
@@ -10,8 +12,11 @@ export interface SpecFieldSchema {
 
 export type SpecsSchema = Record<string, SpecFieldSchema>;
 
-export type SpecValue = string | number | boolean | null;
+export interface InheritSpecsSchema {
+  inheritFrom: string;
+}
 
+// ========================= Category =========================
 export interface GetCategory {
   id: string;
   name: string;
@@ -19,7 +24,8 @@ export interface GetCategory {
   parentId: string | null;
   icon: string;
   status: string;
-  specsSchema: SpecsSchema | null;
+  specsSchema: SpecsSchema | InheritSpecsSchema | null;
+  hasSpecs: boolean;
   subcategories: GetCategory[];
 }
 

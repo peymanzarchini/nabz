@@ -4,9 +4,7 @@ import api from "@/lib/api";
 import { GetCategory, GetListing } from "@/modules/home/types";
 
 export const getAdminCategories = async (): Promise<GetCategory[]> => {
-  const { data } = await api.get<ApiResponse<GetCategory[]>>(
-    "/marketplace/categories/all",
-  );
+  const { data } = await api.get<ApiResponse<GetCategory[]>>("/marketplace/categories/all");
   return data.body;
 };
 
@@ -15,15 +13,18 @@ export const getDashboardStats = async (): Promise<Stats> => {
   return data.body;
 };
 
-export const getAdminListings = async (
-  status: string,
-): Promise<GetListing[]> => {
-  const { data } = await api.get<ApiResponse<GetListing[]>>(
-    `/marketplace/listings`,
-    {
-      params: { status: status === "all" ? undefined : status, limit: 50 },
-    },
-  );
+export const updateCategoryStatus = async (id: string, status: string): Promise<void> => {
+  await api.patch(`/marketplace/categories/${id}`, { status });
+};
+
+export const deleteCategory = async (id: string): Promise<void> => {
+  await api.delete(`/marketplace/categories/${id}`);
+};
+
+export const getAdminListings = async (status: string): Promise<GetListing[]> => {
+  const { data } = await api.get<ApiResponse<GetListing[]>>(`/marketplace/listings`, {
+    params: { status: status === "all" ? undefined : status, limit: 50 },
+  });
   return data.body;
 };
 
@@ -38,17 +39,7 @@ export const updateListingStatus = async (
   });
 };
 
-export const updateCategoryStatus = async (
-  id: string,
-  status: string,
-): Promise<void> => {
-  await api.patch(`/marketplace/categories/${id}`, { status });
-};
-
-export const toggleAmazingOffer = async (
-  id: string,
-  isAmazing: boolean,
-): Promise<void> => {
+export const toggleAmazingOffer = async (id: string, isAmazing: boolean): Promise<void> => {
   await api.patch(`/marketplace/listings/${id}/offer`, {
     isAmazingOffer: isAmazing,
   });
