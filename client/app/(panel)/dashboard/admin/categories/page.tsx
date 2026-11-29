@@ -8,44 +8,31 @@ import { GetCategory } from "@/modules/home/types";
 import CategoryFormModal from "@/modules/panel/components/modals/CategoryFormModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import AdminCategoryTable from "@/modules/panel/components/AdminCategoryTable";
-import {
-  useAdminCategories,
-  useDeleteCategory,
-} from "@/modules/panel/hooks/useAdmin";
 import CategoryStatusTabs from "@/modules/panel/components/listings/CategoryStatusTabs";
+import { useAdminCategories, useDeleteCategory } from "@/modules/panel/hooks/useAdmin";
 
 const AdminCategoriesPage = () => {
   const { data: categories, isLoading } = useAdminCategories();
   const queryClient = useQueryClient();
-
   const deleteMutation = useDeleteCategory();
 
-  const [filterStatus, setFilterStatus] = useState<string>("all");
+  const [filterStatus, setFilterStatus] = useState("all");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingCategory, setEditingCategory] = useState<GetCategory | null>(
-    null,
-  );
-
+  const [editingCategory, setEditingCategory] = useState<GetCategory | null>(null);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
-  const [isDeleting] = useState<boolean>(false);
 
   const openCreateModal = () => {
     setEditingCategory(null);
     setIsModalOpen(true);
   };
-
   const openEditModal = (cat: GetCategory) => {
     setEditingCategory(cat);
     setIsModalOpen(true);
   };
 
-  const handleDeleteConfirm = async () => {
+  const handleDeleteConfirm = () => {
     if (!deleteTargetId) return;
-    deleteMutation.mutate(deleteTargetId, {
-      onSuccess: () => {
-        setDeleteTargetId(null);
-      },
-    });
+    deleteMutation.mutate(deleteTargetId, { onSuccess: () => setDeleteTargetId(null) });
   };
 
   const flatCategories: { cat: GetCategory; level: number }[] = [];
@@ -55,40 +42,25 @@ const AdminCategoriesPage = () => {
       if (filterStatus === "all" || cat.status === filterStatus) {
         flatCategories.push({ cat, level });
       }
-      if (cat.subcategories && cat.subcategories.length > 0) {
-        flatten(cat.subcategories, level + 1);
-      }
+      if (cat.subcategories?.length) flatten(cat.subcategories, level + 1);
     }
   };
   flatten(categories);
 
   const parentOptions = flatCategories
     .filter(({ cat }) => cat.status !== "archived")
-    .map(({ cat, level }) => ({
-      id: cat.id,
-      name: `${"— ".repeat(level)}${cat.name}`,
-    }));
+    .map(({ cat, level }) => ({ id: cat.id, name: `${"— ".repeat(level)}${cat.name}` }));
 
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-black text-foreground">
-          مدیریت دسته‌بندی‌ها
-        </h1>
-        <Button
-          onClick={openCreateModal}
-          size="lg"
-          className="rounded-sm cursor-pointer"
-        >
-          <PlusCircle className="h-4 w-4 ml-2" />
-          افزودن دسته جدید
+        <h1 className="text-2xl font-black text-foreground">مدیریت دسته‌بندی‌ها</h1>
+        <Button onClick={openCreateModal} size="lg" className="rounded-sm cursor-pointer">
+          <PlusCircle className="h-4 w-4 ml-2" /> افزودن دسته جدید
         </Button>
       </div>
 
-      <CategoryStatusTabs
-        filterStatus={filterStatus}
-        setFilterStatus={setFilterStatus}
-      />
+      <CategoryStatusTabs filterStatus={filterStatus} setFilterStatus={setFilterStatus} />
 
       <AdminCategoryTable
         flatCategories={flatCategories}
@@ -102,9 +74,10 @@ const AdminCategoriesPage = () => {
           category={editingCategory}
           parentCategories={parentOptions}
           onClose={() => setIsModalOpen(false)}
-          onSuccess={() =>
-            queryClient.invalidateQueries({ queryKey: ["categories"] })
-          }
+          onSuccess={() => {
+            queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+            queryClient.invalidateQueries({ queryKey: ["categories"] });
+          }}
         />
       )}
 
@@ -113,8 +86,8 @@ const AdminCategoriesPage = () => {
         onClose={() => setDeleteTargetId(null)}
         onConfirm={handleDeleteConfirm}
         title="حذف دسته‌بندی"
-        message="آیا از حذف این دسته‌بندی مطمئن هستید؟ توجه کنید که اگر این دسته دارای زیردسته باشد، عملیات حذف ناموفق خواهد بود."
-        isLoading={isDeleting}
+        message="آیا مطمئن هستید؟ اگر زیردسته داشته باشد، حذف ناموفق خواهد بود."
+        isLoading={deleteMutation.isPending}
       />
     </div>
   );

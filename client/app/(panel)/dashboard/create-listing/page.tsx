@@ -63,81 +63,85 @@ const CreateListingPage = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto bg-card border border-border rounded-sm shadow-sm p-6 sm:p-8 max-h-[calc(100vh-8rem)] overflow-y-auto">
-      <h1 className="text-2xl font-black text-foreground mb-6">ثبت آگهی جدید</h1>
+    <div className="max-w-4xl mx-auto bg-card border border-border rounded-sm shadow-sm max-h-[calc(100vh-8rem)] flex flex-col">
+      <div className="shrink-0 p-6 sm:p-8 pb-4 border-b border-border">
+        <h1 className="text-2xl font-black text-foreground">ثبت آگهی جدید</h1>
+      </div>
 
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        <BasicInfoForm
-          register={form.register}
-          errors={form.errors}
-          isNegotiable={form.isNegotiable}
-          setValue={form.setValue}
-        />
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-8">
+          <BasicInfoForm
+            register={form.register}
+            errors={form.errors}
+            isNegotiable={form.isNegotiable}
+            setValue={form.setValue}
+          />
 
-        <CategoryLocationForm
-          categories={form.categories}
-          locations={form.locations}
-          cat1={form.cat1}
-          cat2={form.cat2}
-          cat3={form.cat3}
-          selectedCat1={form.selectedCat1}
-          selectedCat2={form.selectedCat2}
-          selectedCityId={form.selectedCityId}
-          selectedDistrictId={form.selectedDistrictId}
-          handleCatChange={form.handleCatChange}
-          setValue={form.setValue}
-        />
+          <CategoryLocationForm
+            categories={form.categories}
+            locations={form.locations}
+            cat1={form.cat1}
+            cat2={form.cat2}
+            cat3={form.cat3}
+            selectedCat1={form.selectedCat1}
+            selectedCat2={form.selectedCat2}
+            selectedCityId={form.selectedCityId}
+            selectedDistrictId={form.selectedDistrictId}
+            handleCatChange={form.handleCatChange}
+            setValue={form.setValue}
+          />
 
-        <section className="space-y-4">
-          <h2 className="text-lg font-bold text-foreground border-b border-border pb-2">
-            موقعیت دقیق روی نقشه
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            برای تعیین موقعیت دقیق، روی نقشه کلیک کنید.
-          </p>
-          <div className="h-72 w-full rounded-sm overflow-hidden border border-border z-0 relative">
-            <LocationMap
-              position={form.position}
-              setPosition={form.setPosition}
-              cityCenter={form.cityCenter}
-              cityName={form.selectedCity?.name}
-            />
-          </div>
-          {form.position && (
-            <div className="flex items-center gap-2 text-sm text-primary">
-              <MapPin className="h-4 w-4" />
-              مختصات انتخاب شد: {form.position.lat.toFixed(4)}, {form.position.lng.toFixed(4)}
+          <section className="space-y-4">
+            <h2 className="text-lg font-bold text-foreground border-b border-border pb-2">
+              موقعیت دقیق روی نقشه
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              برای تعیین موقعیت دقیق، روی نقشه کلیک کنید.
+            </p>
+            <div className="h-72 w-full rounded-sm overflow-hidden border border-border z-0 relative">
+              <LocationMap
+                position={form.position}
+                setPosition={form.setPosition}
+                cityCenter={form.cityCenter}
+                cityName={form.selectedCity?.name}
+              />
             </div>
+            {form.position && (
+              <div className="flex items-center gap-2 text-sm text-primary">
+                <MapPin className="h-4 w-4" />
+                مختصات انتخاب شد: {form.position.lat.toFixed(4)}, {form.position.lng.toFixed(4)}
+              </div>
+            )}
+          </section>
+
+          <ImagesForm
+            imagePreviews={form.imagePreviews}
+            handleImageChange={form.handleImageChange}
+            removeImage={form.removeNewImage}
+          />
+
+          {form.selectedCategoryId && Object.keys(form.generalSpecsSchema).length > 0 && (
+            <SpecsForm
+              generalSpecsSchema={form.generalSpecsSchema}
+              specs={form.specs}
+              handleSpecChange={form.handleSpecChange}
+            />
           )}
-        </section>
 
-        <ImagesForm
-          imagePreviews={form.imagePreviews}
-          handleImageChange={form.handleImageChange}
-          removeImage={form.removeNewImage}
-        />
+          {form.selectedCategoryId && (
+            <VariantsForm
+              variantSpecsSchema={form.variantSpecsSchema}
+              variants={form.variants}
+              currentVariant={form.currentVariant}
+              handleVariantSpecChange={form.handleVariantSpecChange}
+              setCurrentVariant={form.setCurrentVariant}
+              addVariant={form.addVariant}
+              removeVariant={form.removeVariant}
+            />
+          )}
+        </div>
 
-        {form.selectedCategoryId && Object.keys(form.generalSpecsSchema).length > 0 && (
-          <SpecsForm
-            generalSpecsSchema={form.generalSpecsSchema}
-            specs={form.specs}
-            handleSpecChange={form.handleSpecChange}
-          />
-        )}
-
-        {form.selectedCategoryId && (
-          <VariantsForm
-            variantSpecsSchema={form.variantSpecsSchema}
-            variants={form.variants}
-            currentVariant={form.currentVariant}
-            handleVariantSpecChange={form.handleVariantSpecChange}
-            setCurrentVariant={form.setCurrentVariant}
-            addVariant={form.addVariant}
-            removeVariant={form.removeVariant}
-          />
-        )}
-
-        <div className="flex justify-end gap-3 pt-4 bg-card pb-2">
+        <div className="shrink-0 flex justify-end gap-3 p-4 border-t border-border bg-card">
           <Button
             type="button"
             variant="ghost"

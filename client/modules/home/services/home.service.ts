@@ -4,8 +4,12 @@ import { GetCategory, GetListing, ListingFilters, ListingsResponse } from "../ty
 import { ApiResponse } from "@/types";
 
 export async function getCategories(): Promise<GetCategory[]> {
-  const { data } = await api.get<ApiResponse<GetCategory[]>>("/marketplace/categories");
-  return data.body;
+  try {
+    const { data } = await api.get<ApiResponse<GetCategory[]>>("/marketplace/categories");
+    return data.body || [];
+  } catch (error) {
+    return [];
+  }
 }
 
 export async function getAmazingOfferListing(): Promise<GetListing[]> {

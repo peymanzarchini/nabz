@@ -1,5 +1,3 @@
-import { Category } from "../models/category.model.js";
-
 export enum ListingStatus {
   PENDING = "pending",
   ACTIVE = "active",
@@ -24,28 +22,13 @@ export interface ListingVariant {
   sku: string | null;
 }
 
-export type SpecFieldType = "string" | "number" | "dropdown" | "boolean";
-
-export interface SpecFieldSchema {
-  label: string;
-  type: SpecFieldType;
-  options?: string[];
-  required?: boolean;
-  isVariant?: boolean;
-}
-
-export type SpecsSchema = Record<string, SpecFieldSchema>;
-
 export type SpecValue = string | number | boolean | string[] | null | undefined;
 
 export type ListingSpecs = Record<string, SpecValue>;
 
 export type PartialSpecFieldSchema = Partial<SpecFieldSchema>;
 
-export type UpdateSpecsSchemaPayload = Record<
-  string,
-  PartialSpecFieldSchema | null
->;
+export type UpdateSpecsSchemaPayload = Record<string, PartialSpecFieldSchema | null>;
 
 export enum ReviewStatus {
   PENDING = "pending",
@@ -58,12 +41,39 @@ export enum ConversationStatus {
   CLOSED = "closed",
 }
 
-export type CategoryWithSubs = Category & {
-  subcategories?: CategoryWithSubs[];
-};
-
 export enum CategoryStatus {
   DRAFT = "draft",
   ACTIVE = "active",
   ARCHIVED = "archived",
 }
+
+// ========================= Specs Schema =========================
+export type SpecFieldType = "string" | "number" | "dropdown" | "boolean";
+
+export interface SpecFieldSchema {
+  label: string;
+  type: SpecFieldType;
+  options?: string[];
+  required?: boolean;
+  isVariant?: boolean;
+}
+
+export type SpecsSchema = Record<string, SpecFieldSchema>;
+
+export interface InheritSpecsSchema {
+  inheritFrom: string;
+}
+
+export type CategoryWithSubs = {
+  id: string;
+  name: string;
+  slug: string;
+  parentId: string | null;
+  icon: string | null;
+  status: CategoryStatus;
+  specsSchema: Record<string, unknown> | null;
+  hasSpecs: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  subcategories?: CategoryWithSubs[];
+};
