@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo } from "react";
-import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
+import { useEffect, useMemo } from "react";
+import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -11,29 +11,47 @@ interface ListingMapProps {
   cityName: string;
 }
 
+function MapInvalidateSize({ lat, lng }: { lat: number; lng: number }) {
+  const map = useMap();
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      map.invalidateSize();
+      map.setView([lat, lng], map.getZoom());
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [map, lat, lng]);
+
+  return null;
+}
+
 export default function ListingMap({ lat, lng, cityName }: ListingMapProps) {
   const markerIcon = useMemo(
     () =>
-      new L.Icon({
-        iconRetinaUrl: "https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon-2x.png",
-        iconUrl: "https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png",
-        shadowUrl: "https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png",
-        iconSize: [25, 41],
-        iconAnchor: [12, 41],
-        popupAnchor: [1, -34],
-        shadowSize: [41, 41],
+      L.divIcon({
+        className: "custom-leaflet-pin",
+        html: `<div style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#ef4444" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+            <circle cx="12" cy="10" r="3" fill="#ffffff"/>
+          </svg>
+        </div>`,
+        iconSize: [32, 32],
+        iconAnchor: [16, 32],
+        popupAnchor: [0, -32],
       }),
     [],
   );
 
-  if (!lat || !lng) return null;
+  if (!lat || !lng || Number.isNaN(lat) || Number.isNaN(lng)) return null;
 
   return (
     <div className="bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 rounded-2xl p-6 shadow-sm">
       <h2 className="text-lg font-bold text-zinc-800 dark:text-zinc-100 mb-4">موقعیت روی نقشه</h2>
 
-      <div className="h-75 w-full rounded-xl overflow-hidden border border-zinc-100 dark:border-zinc-800">
+      <div className="relative z-0 isolate h-75 w-full rounded-xl overflow-hidden border border-zinc-100 dark:border-zinc-800">
         <MapContainer
+          key={`${lat}-${lng}`}
           center={[lat, lng]}
           zoom={15}
           scrollWheelZoom={false}
@@ -43,13 +61,14 @@ export default function ListingMap({ lat, lng, cityName }: ListingMapProps) {
             borderRadius: "0.75rem",
           }}
         >
+          <MapInvalidateSize lat={lat} lng={lng} />
           <TileLayer
-            url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           />
 
           <Marker position={[lat, lng]} icon={markerIcon}>
-            <Popup>موقعیت آگهی در {cityName}</Popup>
+            <Popup>موقعیت آگهی {cityName ? `در ${cityName}` : ""}</Popup>
           </Marker>
         </MapContainer>
       </div>

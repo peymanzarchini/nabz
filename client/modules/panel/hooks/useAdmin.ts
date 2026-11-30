@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getApiErrorMessage } from "@/utils/getApiErrorMessage";
 import {
@@ -12,8 +12,8 @@ import {
   updateCategoryStatus,
   deleteCategory,
 } from "../services/admin.service";
-import { GetCategory, GetListing } from "@/modules/home/types";
-import { Review, Stats } from "../types";
+import { GetCategory } from "@/modules/home/types";
+import { Stats } from "../types";
 
 export const useAdminCategories = () => {
   return useQuery<GetCategory[], Error>({
@@ -56,10 +56,11 @@ export const useDeleteCategory = () => {
   });
 };
 
-export const useAdminListings = (status: string) => {
-  return useQuery<GetListing[], Error>({
-    queryKey: ["admin-listings", status],
-    queryFn: () => getAdminListings(status),
+export const useAdminListings = (status: string, page: number = 1) => {
+  return useQuery({
+    queryKey: ["admin-listings", status, page],
+    queryFn: () => getAdminListings(status, page, 10),
+    placeholderData: keepPreviousData,
   });
 };
 
@@ -96,10 +97,11 @@ export const useToggleAmazingOffer = () => {
   });
 };
 
-export const usePendingReviews = () => {
-  return useQuery<Review[], Error>({
-    queryKey: ["admin-reviews-pending"],
-    queryFn: getPendingReviews,
+export const usePendingReviews = (page: number = 1) => {
+  return useQuery({
+    queryKey: ["admin-reviews-pending", page],
+    queryFn: () => getPendingReviews(page, 10),
+    placeholderData: keepPreviousData,
   });
 };
 

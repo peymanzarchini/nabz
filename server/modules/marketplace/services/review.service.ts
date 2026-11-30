@@ -84,8 +84,10 @@ class ReviewService {
     return reviews;
   }
 
-  async getPendingReviews() {
-    const reviews = await Review.findAll({
+  async getPendingReviews(page: number = 1, limit: number = 10) {
+    const offset = (page - 1) * limit;
+
+    const { rows, count } = await Review.findAndCountAll({
       where: { status: ReviewStatus.PENDING },
       include: [
         { model: Auth, as: "user", attributes: ["id", "firstName", "lastName", "avatar"] },
@@ -93,9 +95,22 @@ class ReviewService {
         { model: Review, as: "parent", attributes: ["id", "comment"] },
       ],
       order: [["createdAt", "ASC"]],
+      limit,
+      offset,
+      distinct: true,
     });
 
-    return reviews;
+    return {
+      items: rows,
+      pagination: {
+        totalItems: count,
+        totalPages: Math.ceil(count / limit),
+        currentPage: page,
+        pageSize: limit,
+        hasNextPage: page < Math.ceil(count / limit),
+        hasPrevPage: page > 1,
+      },
+    };
   }
 
   async updateReviewStatus(reviewId: string, data: UpdateReviewStatusInput) {

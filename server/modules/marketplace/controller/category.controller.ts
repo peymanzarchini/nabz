@@ -15,7 +15,7 @@ class CategoryController {
   async getAllCategories(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const result = await categoryService.getAllCategories();
-      res.success("لیست دسته‌بندی‌ها.", result);
+      res.success("لیست دسته‌بندی‌ها.", result || []);
     } catch (error) {
       next(error);
     }

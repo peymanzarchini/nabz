@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import api from "@/lib/api";
@@ -14,8 +14,47 @@ import { FormValues } from "@/modules/panel/types";
 import { getApiErrorMessage } from "@/utils/getApiErrorMessage";
 import { findCategoryPath, findLocationPath } from "../utils";
 
+const INITIAL_VARIANT: ListingVariant = {
+  id: "",
+  specs: {},
+  colorHex: null,
+  imageUrl: null,
+  imageIndex: null,
+  price: 0,
+  stock: 1,
+  discountPercentage: 0,
+  discountExpiry: null,
+  finalPrice: 0,
+  sku: null,
+};
+
+const parseSpecsSchema = (raw: unknown): SpecsSchema | null => {
+  if (!raw) return null;
+
+  let parsed = raw;
+  if (typeof parsed === "string") {
+    try {
+      parsed = JSON.parse(parsed);
+    } catch {
+      return null;
+    }
+  }
+
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    return null;
+  }
+
+  if ("inheritFrom" in parsed || Object.keys(parsed).length === 0) {
+    return null;
+  }
+
+  return parsed as SpecsSchema;
+};
+
 export const useListingForm = (listingId?: string) => {
   const isEdit = !!listingId;
+  const initializedRef = useRef(false);
+
   const { data: listing, isLoading: isLoadingListing } = useListingDetails(listingId || "");
   const { data: categories } = useCategories();
   const { data: locations } = useLocations();
@@ -31,16 +70,7 @@ export const useListingForm = (listingId?: string) => {
 
   const [specs, setSpecs] = useState<Record<string, string | number | boolean | null>>({});
   const [variants, setVariants] = useState<ListingVariant[]>([]);
-  const [currentVariant, setCurrentVariant] = useState<ListingVariant>({
-    id: "",
-    specs: {},
-    price: 0,
-    stock: 1,
-    discountPercentage: 0,
-    discountExpiry: null,
-    finalPrice: 0,
-    sku: null,
-  });
+  const [currentVariant, setCurrentVariant] = useState<ListingVariant>(INITIAL_VARIANT);
 
   const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
   const [address, setAddress] = useState<string>("");
@@ -62,7 +92,13 @@ export const useListingForm = (listingId?: string) => {
   const selectedDistrictId = useWatch({ control, name: "districtId" });
 
   useEffect(() => {
-    if (isEdit && listing && categories && locations) {
+    initializedRef.current = false;
+  }, [listingId]);
+
+  useEffect(() => {
+    if (isEdit && listing && categories && locations && !initializedRef.current) {
+      initializedRef.current = true;
+
       reset({
         title: listing.title,
         description: listing.description,
@@ -104,29 +140,42 @@ export const useListingForm = (listingId?: string) => {
   }, [isEdit, listing, categories, locations, reset, setValue]);
 
   const selectedCat1 = useMemo(() => categories?.find((c) => c.id === cat1), [categories, cat1]);
+
   const selectedCat2 = useMemo(
-    () => selectedCat1?.subcategories.find((c) => c.id === cat2),
+    () => selectedCat1?.subcategories?.find((c) => c.id === cat2),
     [selectedCat1, cat2],
   );
 
-  const finalCategory = useMemo(() => {
-    if (cat3) return selectedCat2?.subcategories.find((c) => c.id === cat3);
-    if (cat2) return selectedCat2;
-    if (cat1) return selectedCat1;
-    return null;
-  }, [cat1, cat2, cat3, selectedCat1, selectedCat2]);
+  const selectedCat3 = useMemo(
+    () => selectedCat2?.subcategories?.find((c) => c.id === cat3),
+    [selectedCat2, cat3],
+  );
+
+  const effectiveSpecsSchema = useMemo(() => {
+    return (
+      parseSpecsSchema(selectedCat3?.specsSchema) ||
+      parseSpecsSchema(selectedCat2?.specsSchema) ||
+      parseSpecsSchema(selectedCat1?.specsSchema)
+    );
+  }, [selectedCat1, selectedCat2, selectedCat3]);
 
   const generalSpecsSchema = useMemo(() => {
-    if (!finalCategory?.specsSchema) return {} as SpecsSchema;
-    const schema = finalCategory.specsSchema as unknown as SpecsSchema;
-    return Object.fromEntries(Object.entries(schema).filter(([_, val]) => !val.isVariant));
-  }, [finalCategory]);
+    if (!effectiveSpecsSchema) return {} as SpecsSchema;
+    return Object.fromEntries(
+      Object.entries(effectiveSpecsSchema).filter(
+        ([_, val]) => val && typeof val === "object" && !val.isVariant,
+      ),
+    );
+  }, [effectiveSpecsSchema]);
 
   const variantSpecsSchema = useMemo(() => {
-    if (!finalCategory?.specsSchema) return {} as SpecsSchema;
-    const schema = finalCategory.specsSchema as unknown as SpecsSchema;
-    return Object.fromEntries(Object.entries(schema).filter(([_, val]) => val.isVariant));
-  }, [finalCategory]);
+    if (!effectiveSpecsSchema) return {} as SpecsSchema;
+    return Object.fromEntries(
+      Object.entries(effectiveSpecsSchema).filter(
+        ([_, val]) => val && typeof val === "object" && Boolean(val.isVariant),
+      ),
+    );
+  }, [effectiveSpecsSchema]);
 
   const selectedCity = useMemo(() => {
     if (!locations) return undefined;
@@ -151,17 +200,19 @@ export const useListingForm = (listingId?: string) => {
       setCat1(id);
       setCat2("");
       setCat3("");
-    }
-    if (level === 2) {
+      setSelectedCategoryId(id);
+    } else if (level === 2) {
       setCat2(id);
       setCat3("");
-    }
-    if (level === 3) {
+      setSelectedCategoryId(id || cat1);
+    } else if (level === 3) {
       setCat3(id);
+      setSelectedCategoryId(id || cat2 || cat1);
     }
-    setSelectedCategoryId(id);
+
     setSpecs({});
     setVariants([]);
+    setCurrentVariant(INITIAL_VARIANT);
   };
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -173,8 +224,11 @@ export const useListingForm = (listingId?: string) => {
   };
 
   const removeNewImage = (index: number) => {
+    setImagePreviews((prev) => {
+      if (prev[index]) URL.revokeObjectURL(prev[index]);
+      return prev.filter((_, i) => i !== index);
+    });
     setImages((prev) => prev.filter((_, i) => i !== index));
-    setImagePreviews((prev) => prev.filter((_, i) => i !== index));
   };
 
   const removeExistingImage = async (imageUrl: string) => {
@@ -190,6 +244,7 @@ export const useListingForm = (listingId?: string) => {
 
   const handleSpecChange = (key: string, value: string | number | boolean | null) =>
     setSpecs((prev) => ({ ...prev, [key]: value }));
+
   const handleVariantSpecChange = (key: string, value: string) =>
     setCurrentVariant((prev) => ({ ...prev, specs: { ...prev.specs, [key]: value } }));
 
@@ -199,16 +254,7 @@ export const useListingForm = (listingId?: string) => {
       ...prev,
       { ...currentVariant, id: Math.random().toString(36).substring(7) },
     ]);
-    setCurrentVariant({
-      id: "",
-      specs: {},
-      price: 0,
-      stock: 1,
-      discountPercentage: 0,
-      discountExpiry: null,
-      finalPrice: 0,
-      sku: null,
-    });
+    setCurrentVariant(INITIAL_VARIANT);
   };
 
   const removeVariant = (id: string) => setVariants((prev) => prev.filter((v) => v.id !== id));

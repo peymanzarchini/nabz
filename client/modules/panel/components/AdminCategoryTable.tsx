@@ -9,6 +9,8 @@ interface AdminCategoryTableProps {
   flatCategories: { cat: GetCategory; level: number }[];
   openEditModal: (cat: GetCategory) => void;
   setDeleteTargetId: Dispatch<SetStateAction<string | null>>;
+  currentPage: number;
+  pageSize: number;
 }
 
 const AdminCategoryTable = ({
@@ -16,6 +18,8 @@ const AdminCategoryTable = ({
   flatCategories,
   openEditModal,
   setDeleteTargetId,
+  currentPage,
+  pageSize,
 }: AdminCategoryTableProps) => {
   const statusMutation = useUpdateCategoryStatus();
 
@@ -34,6 +38,7 @@ const AdminCategoryTable = ({
         <table className="w-full text-right">
           <thead className="bg-muted/40 border-b border-border">
             <tr>
+              <th className="p-4 text-sm font-bold text-muted-foreground w-12">#</th>
               <th className="p-4 text-sm font-bold text-muted-foreground">نام</th>
               <th className="p-4 text-sm font-bold text-muted-foreground hidden md:table-cell">
                 اسلاگ
@@ -44,7 +49,7 @@ const AdminCategoryTable = ({
             </tr>
           </thead>
           <tbody>
-            {flatCategories.map(({ cat, level }) => {
+            {flatCategories.map(({ cat, level }, index) => {
               const statusInfo = getCategoryStatusInfo(cat.status);
               const hasInherit =
                 cat.specsSchema &&
@@ -55,6 +60,9 @@ const AdminCategoryTable = ({
                   key={cat.id}
                   className="border-b border-border hover:bg-muted/20 transition-colors"
                 >
+                  <td className="p-4 text-sm text-muted-foreground">
+                    {(currentPage - 1) * pageSize + index + 1}
+                  </td>
                   <td className="p-4 text-sm font-medium text-foreground">
                     <span
                       style={{ paddingRight: `${level * 20}px` }}

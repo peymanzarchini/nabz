@@ -1,21 +1,39 @@
 import { HttpError } from "@/utils/httpError.js";
 import { Category } from "../models/category.model.js";
 import { CreateCategoryInput, UpdateCategoryInput } from "../validations/category.schema.js";
-import {
-  cascadeStatusToChildren,
-  isInheritSchema,
-  resolveSpecsInheritance,
-  validateCategoryDepth,
-} from "../utils/index.js";
+
 import { CategoryStatus, CategoryWithSubs } from "../types/index.js";
+import { isInheritSchema, resolveAllInheritance } from "../utils/index.js";
 
 class CategoryService {
+  private async validateCategoryDepth(parentId: string): Promise<void> {
+    const parent = await Category.findByPk(parentId);
+    if (!parent) throw HttpError.notFound("دسته‌بندی والد یافت نشد.");
+
+    if (parent.parentId) {
+      const grandParent = await Category.findByPk(parent.parentId);
+      if (grandParent && grandParent.parentId) {
+        throw HttpError.badRequest("عمق دسته‌بندی نمی‌تواند بیشتر از ۳ سطح باشد.");
+      }
+    }
+  }
+
+  private async cascadeStatusToChildren(parentId: string, status: CategoryStatus): Promise<void> {
+    const children = await Category.findAll({ where: { parentId } });
+    for (const child of children) {
+      if (child.status === CategoryStatus.ACTIVE) {
+        await child.update({ status });
+        await this.cascadeStatusToChildren(child.id, status);
+      }
+    }
+  }
+
   async createCategory(data: CreateCategoryInput) {
     const existing = await Category.findOne({ where: { slug: data.slug } });
     if (existing) throw HttpError.conflict("این اسلاگ قبلاً استفاده شده است.");
 
     if (data.parentId) {
-      await validateCategoryDepth(data.parentId);
+      await this.validateCategoryDepth(data.parentId);
     }
 
     if (data.specsSchema && isInheritSchema(data.specsSchema)) {
@@ -69,7 +87,11 @@ class CategoryService {
       order: [["createdAt", "ASC"]],
     });
 
-    await resolveSpecsInheritance(categories as unknown as CategoryWithSubs[]);
+    const plainCategories = JSON.parse(JSON.stringify(categories)) as CategoryWithSubs[];
+
+    resolveAllInheritance(plainCategories);
+
+    return plainCategories;
   }
 
   async getAllCategoriesForAdmin() {
@@ -99,9 +121,13 @@ class CategoryService {
       order: [["createdAt", "ASC"]],
     });
 
-    await resolveSpecsInheritance(categories as unknown as CategoryWithSubs[]);
+    // ✅ تبدیل به plain object
+    const plainCategories = JSON.parse(JSON.stringify(categories)) as CategoryWithSubs[];
 
-    return categories;
+    // ✅ resolve ارث‌بری در حافظه
+    resolveAllInheritance(plainCategories);
+
+    return plainCategories;
   }
 
   async updateCategory(id: string, data: UpdateCategoryInput) {
@@ -114,7 +140,7 @@ class CategoryService {
     }
 
     if (data.parentId && data.parentId !== category.parentId) {
-      await validateCategoryDepth(data.parentId);
+      await this.validateCategoryDepth(data.parentId);
       if (data.parentId === id) {
         throw HttpError.badRequest("یک دسته‌بندی نمی‌تواند والد خودش باشد.");
       }
@@ -134,7 +160,7 @@ class CategoryService {
       data.status !== CategoryStatus.ACTIVE &&
       category.status === CategoryStatus.ACTIVE
     ) {
-      await cascadeStatusToChildren(id, data.status);
+      await this.cascadeStatusToChildren(id, data.status);
     }
 
     if (data.specsSchema && isInheritSchema(data.specsSchema)) {
@@ -149,7 +175,11 @@ class CategoryService {
     }
 
     const willHaveSpecs =
-      data.hasSpecs ?? (data.specsSchema !== undefined && data.specsSchema !== null);
+      data.hasSpecs !== undefined
+        ? data.hasSpecs
+        : data.specsSchema !== undefined
+          ? data.specsSchema !== null && Object.keys(data.specsSchema).length > 0
+          : category.hasSpecs;
 
     await category.update({
       ...(data.name && { name: data.name }),

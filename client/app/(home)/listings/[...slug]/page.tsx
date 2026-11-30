@@ -42,6 +42,7 @@ const ListingDetailsPage = ({ params }: { params: Promise<{ slug: string[] }> })
   const productSlug = slug[slug.length - 1];
   const { data: listing, isLoading, isError } = useListingDetails(productSlug);
   const [selectedVariant, setSelectedVariant] = useState<ListingVariant | null>(null);
+  const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
   const [showContact, setShowContact] = useState<boolean>(false);
 
   const router = useRouter();
@@ -77,6 +78,26 @@ const ListingDetailsPage = ({ params }: { params: Promise<{ slug: string[] }> })
     );
   }
 
+  const activeVariant = selectedVariant || (listing.variants?.[0] ?? null);
+
+  const handleVariantChange = (variant: ListingVariant) => {
+    setSelectedVariant(variant);
+    if (variant.imageUrl && listing.images) {
+      const idx = listing.images.indexOf(variant.imageUrl);
+      if (idx !== -1) setActiveImageIndex(idx);
+    }
+  };
+
+  const handleGallerySelect = (index: number, imageUrl: string) => {
+    setActiveImageIndex(index);
+    if (listing.variants && listing.variants.length > 0) {
+      const matched = listing.variants.find((v) => v.imageUrl === imageUrl);
+      if (matched) {
+        setSelectedVariant(matched);
+      }
+    }
+  };
+
   const handleStartChat = async () => {
     if (!user) {
       toast.info("برای شروع گفتگو، ابتدا وارد حساب کاربری خود شوید.");
@@ -100,47 +121,19 @@ const ListingDetailsPage = ({ params }: { params: Promise<{ slug: string[] }> })
   };
 
   const currentPriceInfo = (() => {
-    if (selectedVariant) {
+    if (activeVariant) {
       const hasDiscount =
-        selectedVariant.discountPercentage > 0 &&
-        (!selectedVariant.discountExpiry || new Date(selectedVariant.discountExpiry) > new Date());
+        activeVariant.discountPercentage > 0 &&
+        (!activeVariant.discountExpiry || new Date(activeVariant.discountExpiry) > new Date());
       const finalPrice =
-        hasDiscount && Number(selectedVariant.finalPrice) > 0
-          ? Number(selectedVariant.finalPrice)
-          : Number(selectedVariant.price);
+        hasDiscount && Number(activeVariant.finalPrice) > 0
+          ? Number(activeVariant.finalPrice)
+          : Number(activeVariant.price);
       return {
         finalPrice,
-        originalPrice: Number(selectedVariant.price),
-        discount: hasDiscount ? selectedVariant.discountPercentage : 0,
+        originalPrice: Number(activeVariant.price),
+        discount: hasDiscount ? activeVariant.discountPercentage : 0,
       };
-    }
-
-    if (listing.variants && listing.variants.length > 0) {
-      const validVariants = listing.variants.filter(
-        (v) => !v.discountExpiry || new Date(v.discountExpiry) > new Date(),
-      );
-      if (validVariants.length > 0) {
-        const cheapest = validVariants.reduce(
-          (min, v) => {
-            const fPrice = Number(v.finalPrice) > 0 ? Number(v.finalPrice) : Number(v.price);
-            return fPrice < min.finalPrice ? { variant: v, finalPrice: fPrice } : min;
-          },
-          {
-            variant: validVariants[0],
-            finalPrice:
-              Number(validVariants[0].finalPrice) > 0
-                ? Number(validVariants[0].finalPrice)
-                : Number(validVariants[0].price),
-          },
-        );
-
-        const hasDiscount = cheapest.variant.discountPercentage > 0;
-        return {
-          finalPrice: cheapest.finalPrice,
-          originalPrice: Number(cheapest.variant.price),
-          discount: hasDiscount ? cheapest.variant.discountPercentage : 0,
-        };
-      }
     }
 
     return {
@@ -162,7 +155,12 @@ const ListingDetailsPage = ({ params }: { params: Promise<{ slug: string[] }> })
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-6 gap-8">
           <div className="lg:col-span-3 space-y-6">
-            <ListingGallery images={listing.images} title={listing.title} />
+            <ListingGallery
+              images={listing.images}
+              title={listing.title}
+              activeIndex={activeImageIndex}
+              onImageSelect={handleGallerySelect}
+            />
             <div className="bg-card border border-border rounded-sm p-6 shadow-sm">
               <h2 className="text-lg font-bold text-foreground mb-4">توضیحات</h2>
               <p className="text-sm text-muted-foreground leading-7 whitespace-pre-line">
@@ -170,7 +168,9 @@ const ListingDetailsPage = ({ params }: { params: Promise<{ slug: string[] }> })
               </p>
             </div>
             <ListingSpecs specs={listing.specs} specsSchema={listing.category?.specsSchema} />
-            {lat && lng && <ListingMap lat={lat} lng={lng} cityName={listing.city?.name || ""} />}
+            {!Number.isNaN(lat) && !Number.isNaN(lng) && lat !== 0 && lng !== 0 && (
+              <ListingMap lat={lat} lng={lng} cityName={listing.city?.name || ""} />
+            )}
             <ReviewsSection listingId={listing.id} />
           </div>
 
@@ -201,7 +201,9 @@ const ListingDetailsPage = ({ params }: { params: Promise<{ slug: string[] }> })
                   <span>{locationText || "نامشخص"}</span>
                 </div>
                 <span
-                  className={`text-xs font-medium px-2.5 py-1 rounded-sm ${isNew ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}
+                  className={`text-xs font-medium px-2.5 py-1 rounded-sm ${
+                    isNew ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
+                  }`}
                 >
                   {isNew ? "نو" : "دست دوم"}
                 </span>
@@ -212,7 +214,8 @@ const ListingDetailsPage = ({ params }: { params: Promise<{ slug: string[] }> })
                   <ListingVariants
                     variants={listing.variants}
                     specsSchema={listing.category?.specsSchema || null}
-                    onVariantChange={(v) => setSelectedVariant(v)}
+                    selectedVariant={activeVariant}
+                    onVariantChange={handleVariantChange}
                   />
                 </div>
               )}
@@ -237,7 +240,9 @@ const ListingDetailsPage = ({ params }: { params: Promise<{ slug: string[] }> })
 
                     <div className="flex items-end gap-1">
                       <span
-                        className={`text-2xl font-black ${currentPriceInfo.discount > 0 ? "text-destructive" : "text-foreground"}`}
+                        className={`text-2xl font-black ${
+                          currentPriceInfo.discount > 0 ? "text-destructive" : "text-foreground"
+                        }`}
                       >
                         {currentPriceInfo.finalPrice.toLocaleString("fa-IR")}
                       </span>
@@ -248,9 +253,9 @@ const ListingDetailsPage = ({ params }: { params: Promise<{ slug: string[] }> })
                   </div>
                 )}
 
-                {selectedVariant && (
+                {activeVariant && (
                   <p className="text-xs text-muted-foreground mt-1">
-                    موجودی: {selectedVariant.stock > 0 ? `${selectedVariant.stock} عدد` : "ناموجود"}
+                    موجودی: {activeVariant.stock > 0 ? `${activeVariant.stock} عدد` : "ناموجود"}
                   </p>
                 )}
               </div>
@@ -258,7 +263,7 @@ const ListingDetailsPage = ({ params }: { params: Promise<{ slug: string[] }> })
               <Button
                 size="lg"
                 className="w-full h-12 text-base mb-3 shadow-md transition-all hover:scale-[1.02] cursor-pointer rounded-sm"
-                disabled={selectedVariant?.stock === 0}
+                disabled={activeVariant?.stock === 0}
                 onClick={handleStartChat}
               >
                 <MessageCircle className="h-5 w-5 ml-2" />

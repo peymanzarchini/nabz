@@ -8,6 +8,15 @@ const specsObjectSchema = z.record(z.string(), specValueSchema);
 const variantSchema = z.object({
   id: z.string().optional(),
   specs: z.record(z.string(), z.string()).default({}),
+  colorHex: z
+    .string()
+    .trim()
+    .regex(/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/, "کد رنگ معتبر نیست")
+    .nullable()
+    .optional()
+    .or(z.literal("").transform(() => null)),
+  imageIndex: z.number().int().min(0).nullable().optional(),
+  imageUrl: z.string().nullable().optional(),
   price: z.coerce.number().min(0, "قیمت واریانت الزامی است"),
   stock: z.coerce.number().int().min(0).default(0),
   discountPercentage: z.coerce.number().int().min(0).max(100).optional().default(0),
@@ -152,6 +161,7 @@ export const getListingQuerySchema = z.object({
         ListingStatus.SOLD,
       ])
       .optional(),
+    colorHex: z.string().trim().optional(),
   }),
 });
 
@@ -209,6 +219,12 @@ export const deleteListingImageSchema = z.object({
   }),
   body: z.object({
     imageUrl: z.string().startsWith("/uploads/", "آدرس عکس نامعتبر است"),
+  }),
+});
+
+export const getCategoryFiltersSchema = z.object({
+  query: z.object({
+    categoryId: z.uuid("آیدی دسته بندی نامعتبر است").optional(),
   }),
 });
 

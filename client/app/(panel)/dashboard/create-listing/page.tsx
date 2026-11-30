@@ -133,6 +133,7 @@ const CreateListingPage = () => {
               variantSpecsSchema={form.variantSpecsSchema}
               variants={form.variants}
               currentVariant={form.currentVariant}
+              imagePreviews={form.imagePreviews}
               handleVariantSpecChange={form.handleVariantSpecChange}
               setCurrentVariant={form.setCurrentVariant}
               addVariant={form.addVariant}

@@ -20,6 +20,8 @@ export class ListingVariant extends Model<
   declare finalPrice: CreationOptional<number>;
   declare stock: CreationOptional<number>;
   declare sku: CreationOptional<string | null>;
+  declare colorHex: CreationOptional<string | null>;
+  declare imageUrl: CreationOptional<string | null>;
 }
 
 ListingVariant.init(
@@ -42,6 +44,8 @@ ListingVariant.init(
     finalPrice: { type: DataTypes.BIGINT, allowNull: false, defaultValue: 0 },
     stock: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0, validate: { min: 0 } },
     sku: { type: DataTypes.STRING, allowNull: true },
+    colorHex: { type: DataTypes.STRING, allowNull: true },
+    imageUrl: { type: DataTypes.STRING, allowNull: true },
   },
   {
     sequelize,

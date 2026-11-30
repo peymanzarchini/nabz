@@ -1,19 +1,21 @@
 import { useAuth } from "@/lib/providers/AuthProvider";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { deleteListing, getListings } from "../services/dashboard.service";
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { deleteListing, getMyListings } from "../services/dashboard.service";
 import { toast } from "sonner";
 import { getApiErrorMessage } from "@/utils/getApiErrorMessage";
 
-export const useGetListings = () => {
+export const useGetListings = (page: number = 1) => {
   const { user } = useAuth();
-  const { data: listings, isLoading } = useQuery({
-    queryKey: ["my-listings", user?.id],
-    queryFn: () => getListings(user!.id),
+  const { data, isLoading } = useQuery({
+    queryKey: ["my-listings", user?.id, page],
+    queryFn: () => getMyListings(user!.id, page, 10),
     enabled: !!user?.id,
+    placeholderData: keepPreviousData,
   });
 
   return {
-    listings,
+    listings: data?.items,
+    pagination: data?.pagination,
     isLoading,
   };
 };

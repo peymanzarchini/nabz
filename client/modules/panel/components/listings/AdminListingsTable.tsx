@@ -6,13 +6,15 @@ import { Check, Eye, Loader2, X, Zap } from "lucide-react";
 import { GetListing } from "@/modules/home/types";
 
 interface AdminListingsTableProps {
-  listings: GetListing[] | undefined;
+  listings: GetListing[];
   isLoading: boolean;
   onApprove: (id: string) => void;
   onReject: (id: string) => void;
   onToggleOffer: (id: string, isAmazing: boolean) => void;
   isOfferLoading: boolean;
   isStatusLoading: boolean;
+  currentPage: number;
+  pageSize: number;
 }
 
 const AdminListingsTable = ({
@@ -23,6 +25,8 @@ const AdminListingsTable = ({
   onToggleOffer,
   isOfferLoading,
   isStatusLoading,
+  currentPage,
+  pageSize,
 }: AdminListingsTableProps) => {
   return (
     <div className="bg-card rounded-sm shadow-sm border border-border overflow-hidden">
@@ -30,11 +34,12 @@ const AdminListingsTable = ({
         <div className="flex justify-center items-center h-40">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
-      ) : listings && listings.length > 0 ? (
+      ) : listings.length > 0 ? (
         <div className="overflow-x-auto">
           <table className="w-full text-right">
             <thead className="bg-muted/40 border-b border-border">
               <tr>
+                <th className="p-4 text-sm font-bold text-muted-foreground w-12">#</th>
                 <th className="p-4 text-sm font-bold text-muted-foreground">آگهی</th>
                 <th className="p-4 text-sm font-bold text-muted-foreground hidden md:table-cell">
                   فروشنده
@@ -43,11 +48,14 @@ const AdminListingsTable = ({
               </tr>
             </thead>
             <tbody>
-              {listings.map((listing) => (
+              {listings.map((listing, index) => (
                 <tr
                   key={listing.id}
                   className="border-b border-border hover:bg-muted/20 transition-colors"
                 >
+                  <td className="p-4 text-sm text-muted-foreground">
+                    {(currentPage - 1) * pageSize + index + 1}
+                  </td>
                   <td className="p-4">
                     <div className="flex items-center gap-3">
                       <div className="w-14 h-14 rounded-sm bg-muted overflow-hidden shrink-0 relative">
@@ -91,37 +99,30 @@ const AdminListingsTable = ({
                           </button>
                         </Link>
                       )}
-
                       {(listing.status === "pending" || listing.status === "rejected") && (
                         <button
                           onClick={() => onApprove(listing.id)}
                           disabled={isStatusLoading}
                           className="p-2 text-emerald-500 hover:bg-emerald-500/10 rounded-sm transition-colors cursor-pointer"
-                          title="تایید آگهی"
+                          title="تایید"
                         >
                           <Check className="h-4 w-4" />
                         </button>
                       )}
-
                       {(listing.status === "pending" || listing.status === "active") && (
                         <button
                           onClick={() => onReject(listing.id)}
                           className="p-2 text-destructive hover:bg-destructive/10 rounded-sm transition-colors cursor-pointer"
-                          title="رد آگهی"
+                          title="رد"
                         >
                           <X className="h-4 w-4" />
                         </button>
                       )}
-
                       <button
                         onClick={() => onToggleOffer(listing.id, !listing.isAmazingOffer)}
                         disabled={isOfferLoading}
-                        className={`p-2 rounded-sm transition-colors cursor-pointer ${
-                          listing.isAmazingOffer
-                            ? "text-amber-500 bg-amber-500/10"
-                            : "text-muted-foreground hover:bg-muted"
-                        }`}
-                        title="پیشنهاد شگفت‌انگیز"
+                        className={`p-2 rounded-sm transition-colors cursor-pointer ${listing.isAmazingOffer ? "text-amber-500 bg-amber-500/10" : "text-muted-foreground hover:bg-muted"}`}
+                        title="شگفت‌انگیز"
                       >
                         <Zap className="h-4 w-4" />
                       </button>
