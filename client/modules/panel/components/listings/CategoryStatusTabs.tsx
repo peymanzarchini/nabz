@@ -1,14 +1,9 @@
-import { Dispatch, SetStateAction } from "react";
-
 interface CategoryStatusTabsProps {
   filterStatus: string;
-  setFilterStatus: Dispatch<SetStateAction<string>>;
+  setFilterStatus: (status: string) => void;
 }
 
-const CategoryStatusTabs = ({
-  filterStatus,
-  setFilterStatus,
-}: CategoryStatusTabsProps) => {
+const CategoryStatusTabs = ({ filterStatus, setFilterStatus }: CategoryStatusTabsProps) => {
   return (
     <div className="flex items-center gap-2 mb-6 overflow-x-auto pb-2">
       {[

@@ -1,8 +1,6 @@
-import { Dispatch, SetStateAction } from "react";
-
 interface AdminListingsTabsProps {
   filterStatus: string;
-  setFilterStatus: Dispatch<SetStateAction<string>>;
+  setFilterStatus: (status: string) => void;
 }
 
 const AdminListingsTabs = ({ filterStatus, setFilterStatus }: AdminListingsTabsProps) => {

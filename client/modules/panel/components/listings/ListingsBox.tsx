@@ -10,6 +10,8 @@ interface ListingsBoxProps {
   filteredListings: GetListing[];
   handleDeleteConfirm: () => void;
   isDeleting: boolean;
+  currentPage: number;
+  pageSize: number;
 }
 
 const ListingsBox = ({
@@ -17,6 +19,8 @@ const ListingsBox = ({
   filteredListings,
   isDeleting,
   handleDeleteConfirm,
+  currentPage,
+  pageSize,
 }: ListingsBoxProps) => {
   return (
     <div className="bg-card rounded-sm shadow-sm border border-border overflow-hidden">
@@ -29,6 +33,7 @@ const ListingsBox = ({
           <table className="w-full text-right">
             <thead className="bg-muted/40 border-b border-border">
               <tr>
+                <th className="p-4 text-sm font-bold text-muted-foreground w-12">#</th>
                 <th className="p-4 text-sm font-bold text-muted-foreground">تصویر و عنوان</th>
                 <th className="p-4 text-sm font-bold text-muted-foreground hidden md:table-cell">
                   قیمت
@@ -38,13 +43,16 @@ const ListingsBox = ({
               </tr>
             </thead>
             <tbody>
-              {filteredListings.map((listing) => {
+              {filteredListings.map((listing, index) => {
                 const statusInfo = getStatusInfo(listing.status);
                 return (
                   <tr
                     key={listing.id}
                     className="border-b border-border hover:bg-muted/20 transition-colors"
                   >
+                    <td className="p-4 text-sm text-muted-foreground">
+                      {(currentPage - 1) * pageSize + index + 1}
+                    </td>
                     <td className="p-4">
                       <div className="flex items-center gap-3">
                         <div className="w-14 h-14 rounded-sm bg-muted overflow-hidden shrink-0">
@@ -122,7 +130,7 @@ const ListingsBox = ({
           <p className="text-sm text-muted-foreground mb-6">
             برای شروع فروش، اولین آگهی خود را ایجاد کنید.
           </p>
-          <Button asChild className="py-5 rounded-sm cursor-pointer">
+          <Button asChild className="rounded-sm cursor-pointer">
             <Link href="/dashboard/create-listing">ثبت اولین آگهی</Link>
           </Button>
         </div>

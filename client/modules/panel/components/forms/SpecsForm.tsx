@@ -47,13 +47,14 @@ const SpecsForm = ({ generalSpecsSchema, specs, handleSpecChange }: Props) => {
               <Input
                 type={schema.type === "number" ? "number" : "text"}
                 className={inputClass}
-                value={(specs[key] as string | number) || ""}
-                onChange={(e) =>
+                value={(specs[key] as string | number) ?? ""}
+                onChange={(e) => {
+                  const val = e.target.value;
                   handleSpecChange(
                     key,
-                    schema.type === "number" ? Number(e.target.value) : e.target.value,
-                  )
-                }
+                    schema.type === "number" ? (val === "" ? null : Number(val)) : val,
+                  );
+                }}
               />
             )}
           </div>

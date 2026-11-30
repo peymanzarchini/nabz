@@ -131,6 +131,16 @@ class ListingController {
       next(error);
     }
   }
+
+  async getCategoryFilters(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { categoryId } = req.query as { categoryId?: string };
+      const filters = await listingService.getCategoryFilters(categoryId);
+      res.success("Category filters", filters);
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 export const listingController = new ListingController();

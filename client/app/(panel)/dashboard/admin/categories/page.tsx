@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { PlusCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,10 @@ import CategoryFormModal from "@/modules/panel/components/modals/CategoryFormMod
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import AdminCategoryTable from "@/modules/panel/components/AdminCategoryTable";
 import CategoryStatusTabs from "@/modules/panel/components/listings/CategoryStatusTabs";
+import Pagination from "@/modules/home/components/Pagination";
 import { useAdminCategories, useDeleteCategory } from "@/modules/panel/hooks/useAdmin";
+
+const PAGE_SIZE = 10;
 
 const AdminCategoriesPage = () => {
   const { data: categories, isLoading } = useAdminCategories();
@@ -17,6 +20,7 @@ const AdminCategoriesPage = () => {
   const deleteMutation = useDeleteCategory();
 
   const [filterStatus, setFilterStatus] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<GetCategory | null>(null);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
@@ -35,19 +39,44 @@ const AdminCategoriesPage = () => {
     deleteMutation.mutate(deleteTargetId, { onSuccess: () => setDeleteTargetId(null) });
   };
 
-  const flatCategories: { cat: GetCategory; level: number }[] = [];
-  const flatten = (cats: GetCategory[] | undefined, level = 0) => {
-    if (!cats) return;
-    for (const cat of cats) {
-      if (filterStatus === "all" || cat.status === filterStatus) {
-        flatCategories.push({ cat, level });
-      }
-      if (cat.subcategories?.length) flatten(cat.subcategories, level + 1);
-    }
+  const handleTabChange = (status: string) => {
+    setFilterStatus(status);
+    setCurrentPage(1);
   };
-  flatten(categories);
 
-  const parentOptions = flatCategories
+  // فلت کردن با فیلتر
+  const allFlatCategories = useMemo(() => {
+    const result: { cat: GetCategory; level: number }[] = [];
+    const flatten = (cats: GetCategory[] | undefined, level = 0) => {
+      if (!cats) return;
+      for (const cat of cats) {
+        if (filterStatus === "all" || cat.status === filterStatus) {
+          result.push({ cat, level });
+        }
+        if (cat.subcategories?.length) flatten(cat.subcategories, level + 1);
+      }
+    };
+    flatten(categories);
+    return result;
+  }, [categories, filterStatus]);
+
+  // ✅ پجینیشن در سطح فرانت
+  const totalPages = Math.ceil(allFlatCategories.length / PAGE_SIZE);
+  const paginatedCategories = allFlatCategories.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+
+  const pagination = {
+    totalItems: allFlatCategories.length,
+    totalPages,
+    currentPage,
+    pageSize: PAGE_SIZE,
+    hasNextPage: currentPage < totalPages,
+    hasPrevPage: currentPage > 1,
+  };
+
+  const parentOptions = allFlatCategories
     .filter(({ cat }) => cat.status !== "archived")
     .map(({ cat, level }) => ({ id: cat.id, name: `${"— ".repeat(level)}${cat.name}` }));
 
@@ -60,14 +89,20 @@ const AdminCategoriesPage = () => {
         </Button>
       </div>
 
-      <CategoryStatusTabs filterStatus={filterStatus} setFilterStatus={setFilterStatus} />
+      <CategoryStatusTabs filterStatus={filterStatus} setFilterStatus={handleTabChange} />
 
       <AdminCategoryTable
-        flatCategories={flatCategories}
+        flatCategories={paginatedCategories}
         isLoading={isLoading}
         openEditModal={openEditModal}
         setDeleteTargetId={setDeleteTargetId}
+        currentPage={currentPage}
+        pageSize={PAGE_SIZE}
       />
+
+      {totalPages > 1 && (
+        <Pagination pagination={pagination} onPageChange={(page) => setCurrentPage(page)} />
+      )}
 
       {isModalOpen && (
         <CategoryFormModal

@@ -8,6 +8,7 @@ export async function getCategories(): Promise<GetCategory[]> {
     const { data } = await api.get<ApiResponse<GetCategory[]>>("/marketplace/categories");
     return data.body || [];
   } catch (error) {
+    console.error("❌ Categories fetch error:", error);
     return [];
   }
 }

@@ -1,4 +1,4 @@
-import { ApiResponse } from "@/types";
+import { ApiResponse, PaginatedResult } from "@/types";
 import { Review, Stats } from "../types";
 import api from "@/lib/api";
 import { GetCategory, GetListing } from "@/modules/home/types";
@@ -21,11 +21,29 @@ export const deleteCategory = async (id: string): Promise<void> => {
   await api.delete(`/marketplace/categories/${id}`);
 };
 
-export const getAdminListings = async (status: string): Promise<GetListing[]> => {
-  const { data } = await api.get<ApiResponse<GetListing[]>>(`/marketplace/listings`, {
-    params: { status: status === "all" ? undefined : status, limit: 50 },
+export const getAdminListings = async (
+  status: string,
+  page: number = 1,
+  limit: number = 10,
+): Promise<PaginatedResult<GetListing>> => {
+  const { data } = await api.get(`/marketplace/listings`, {
+    params: {
+      status: status === "all" ? undefined : status,
+      page,
+      limit,
+    },
   });
-  return data.body;
+  return {
+    items: data.body,
+    pagination: {
+      totalItems: data.totalItems || 0,
+      totalPages: data.totalPages || 1,
+      currentPage: data.pageNumber || 1,
+      pageSize: data.pageSize || limit,
+      hasNextPage: (data.pageNumber || 1) < (data.totalPages || 1),
+      hasPrevPage: (data.pageNumber || 1) > 1,
+    },
+  };
 };
 
 export const updateListingStatus = async (
@@ -45,9 +63,24 @@ export const toggleAmazingOffer = async (id: string, isAmazing: boolean): Promis
   });
 };
 
-export const getPendingReviews = async (): Promise<Review[]> => {
-  const { data } = await api.get(`/marketplace/reviews/pending`);
-  return data.body;
+export const getPendingReviews = async (
+  page: number = 1,
+  limit: number = 10,
+): Promise<PaginatedResult<Review>> => {
+  const { data } = await api.get(`/marketplace/reviews/pending`, {
+    params: { page, limit },
+  });
+  return {
+    items: data.body,
+    pagination: {
+      totalItems: data.totalItems || 0,
+      totalPages: data.totalPages || 1,
+      currentPage: data.pageNumber || 1,
+      pageSize: data.pageSize || limit,
+      hasNextPage: (data.pageNumber || 1) < (data.totalPages || 1),
+      hasPrevPage: (data.pageNumber || 1) > 1,
+    },
+  };
 };
 
 export const updateReviewStatus = async (

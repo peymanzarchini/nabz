@@ -12,13 +12,11 @@ interface AdminReviewsTableProps {
   statusMutation: UseMutationResult<
     void,
     Error,
-    {
-      id: string;
-      status: string;
-      rejectionReason?: string;
-    },
+    { id: string; status: string; rejectionReason?: string },
     unknown
   >;
+  currentPage: number;
+  pageSize: number;
 }
 
 const AdminReviewsTable = ({
@@ -27,6 +25,8 @@ const AdminReviewsTable = ({
   statusMutation,
   setApproveTargetId,
   setRejectTargetId,
+  currentPage,
+  pageSize,
 }: AdminReviewsTableProps) => {
   return (
     <div className="bg-card rounded-sm shadow-sm border border-border overflow-hidden">
@@ -34,14 +34,17 @@ const AdminReviewsTable = ({
         <div className="flex justify-center items-center h-40">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
-      ) : reviews && reviews.length > 0 ? (
+      ) : reviews.length > 0 ? (
         <div className="divide-y divide-border">
-          {reviews.map((review) => (
+          {reviews.map((review, index) => (
             <div
               key={review.id}
               className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-muted/20 transition-colors"
             >
               <div className="flex items-start gap-3 flex-1">
+                <span className="text-sm text-muted-foreground w-8 shrink-0 pt-1">
+                  {(currentPage - 1) * pageSize + index + 1}
+                </span>
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm shrink-0">
                   {review.user.firstName.charAt(0)}
                 </div>
@@ -67,7 +70,6 @@ const AdminReviewsTable = ({
                   </p>
                 </div>
               </div>
-
               <div className="flex items-center gap-2 md:flex-col md:items-end shrink-0">
                 <Button
                   size="sm"
@@ -75,8 +77,7 @@ const AdminReviewsTable = ({
                   disabled={statusMutation.isPending}
                   className="bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer rounded-sm py-4"
                 >
-                  <Check className="h-4 w-4 ml-1" />
-                  تایید دیدگاه
+                  <Check className="h-4 w-4 ml-1" /> تایید
                 </Button>
                 <Button
                   size="sm"
@@ -85,8 +86,7 @@ const AdminReviewsTable = ({
                   disabled={statusMutation.isPending}
                   className="border-destructive text-destructive hover:bg-destructive/10 cursor-pointer rounded-sm py-4"
                 >
-                  <X className="h-4 w-4 ml-1" />
-                  رد دیدگاه
+                  <X className="h-4 w-4 ml-1" /> رد
                 </Button>
               </div>
             </div>

@@ -20,6 +20,7 @@ import { sequelize } from "@/config/database.js";
 import { generateSlug } from "@/utils/slugify.js";
 import { getRecursiveCategoryIds } from "@/utils/getRecursiveCategoryIds.js";
 import { Review } from "../models/review.model.js";
+import { resolveCategorySpecsSchema } from "../utils/index.js";
 
 class ListingService {
   async createListing(userId: string, data: CreateListingInput, images: Express.Multer.File[]) {
@@ -68,14 +69,21 @@ class ListingService {
         const hasDiscount = v.discountPercentage && v.discountPercentage > 0;
         const finalPrice = hasDiscount ? v.price - (v.price * v.discountPercentage) / 100 : v.price;
 
+        const resolvedImageUrl =
+          typeof v.imageIndex === "number" && imagePaths[v.imageIndex]
+            ? imagePaths[v.imageIndex]
+            : v.imageUrl || null;
+
         return {
           listingId: listing.id,
           specs: v.specs,
+          colorHex: v.colorHex || null,
+          imageUrl: resolvedImageUrl,
           price: v.price,
           stock: v.stock,
           discountPercentage: v.discountPercentage || 0,
           discountExpiry: v.discountExpiry,
-          finalPrice: finalPrice,
+          finalPrice,
         };
       });
 
@@ -153,6 +161,22 @@ class ListingService {
       where = { ...where, isAmazingOffer: true };
     }
 
+    if (query.colorHex) {
+      const hexList = query.colorHex
+        .split(",")
+        .map((h) => h.trim())
+        .filter(Boolean);
+      if (hexList.length > 0) {
+        const matchedVariants = await ListingVariant.findAll({
+          attributes: ["listingId"],
+          where: { colorHex: { [Op.in]: hexList } },
+          group: ["listingId"],
+        });
+        const matchedIds = matchedVariants.map((v) => v.listingId);
+        where = { ...where, id: { [Op.in]: matchedIds } };
+      }
+    }
+
     let order: Order = [["createdAt", "DESC"]];
     if (sort === "cheapest") order = [["minPrice", "ASC"]];
     else if (sort === "expensive") order = [["minPrice", "DESC"]];
@@ -176,6 +200,21 @@ class ListingService {
           model: ListingVariant,
           as: "variants",
           attributes: ["price", "finalPrice", "discountPercentage", "discountExpiry"],
+        },
+        {
+          model: ListingVariant,
+          as: "variants",
+          attributes: [
+            "id",
+            "specs",
+            "colorHex",
+            "imageUrl",
+            "price",
+            "finalPrice",
+            "discountPercentage",
+            "discountExpiry",
+            "stock",
+          ],
         },
       ],
     });
@@ -242,20 +281,9 @@ class ListingService {
       }
     }
 
-    const rawSchema = listing.category?.specsSchema as unknown;
-    if (
-      rawSchema &&
-      typeof rawSchema === "object" &&
-      "inheritFrom" in rawSchema &&
-      typeof (rawSchema as Record<string, unknown>).inheritFrom === "number"
-    ) {
-      const inheritData = rawSchema as { inheritFrom: string };
-      const sourceCat = await Category.findByPk(inheritData.inheritFrom, {
-        attributes: ["specsSchema"],
-      });
-      if (sourceCat?.specsSchema) {
-        listing.category?.setDataValue("specsSchema", sourceCat.specsSchema);
-      }
+    if (listing.category?.id) {
+      const resolvedSchema = await resolveCategorySpecsSchema(listing.category.id);
+      listing.category.setDataValue("specsSchema", resolvedSchema);
     }
 
     return listing;
@@ -308,11 +336,13 @@ class ListingService {
           return {
             listingId: listing.id,
             specs: v.specs,
+            colorHex: v.colorHex || null,
+            imageUrl: v.imageUrl || null,
             price: v.price,
             stock: v.stock,
             discountPercentage: v.discountPercentage || 0,
             discountExpiry: v.discountExpiry,
-            finalPrice: finalPrice,
+            finalPrice,
           };
         });
 
@@ -483,6 +513,57 @@ class ListingService {
       include: [{ model: Category, as: "category", attributes: ["slug"] }],
       limit: 5,
     });
+  }
+
+  async getCategoryFilters(categoryId?: string) {
+    let listingWhere: WhereOptions<InferAttributes<Listing>> = {
+      status: ListingStatus.ACTIVE,
+    };
+
+    if (categoryId) {
+      const categoryIds = await getRecursiveCategoryIds(categoryId);
+      listingWhere = { ...listingWhere, categoryId: { [Op.in]: categoryIds } };
+    }
+
+    const variants = await ListingVariant.findAll({
+      attributes: ["specs", "colorHex"],
+      include: [
+        {
+          model: Listing,
+          as: "listing",
+          attributes: [],
+          where: listingWhere,
+          required: true,
+        },
+      ],
+    });
+
+    const colorMap = new Map<string, string>();
+    const variantOptions: Record<string, Set<string>> = {};
+
+    for (const v of variants) {
+      const specs = (v.specs || {}) as Record<string, string>;
+
+      if (v.colorHex) {
+        const colorName = specs.color || specs["رنگ"] || v.colorHex;
+        if (!colorMap.has(v.colorHex.toLowerCase())) {
+          colorMap.set(v.colorHex.toLowerCase(), colorName);
+        }
+      }
+
+      for (const [key, val] of Object.entries(specs)) {
+        if (!val) continue;
+        if (!variantOptions[key]) variantOptions[key] = new Set();
+        variantOptions[key].add(val);
+      }
+    }
+
+    return {
+      colors: Array.from(colorMap.entries()).map(([hex, name]) => ({ hex, name })),
+      options: Object.fromEntries(
+        Object.entries(variantOptions).map(([k, set]) => [k, Array.from(set)]),
+      ),
+    };
   }
 }
 

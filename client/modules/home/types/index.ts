@@ -39,12 +39,15 @@ export interface ListingSeller {
 export interface ListingVariant {
   id: string;
   specs: Record<string, string>;
+  colorHex?: string | null;
+  imageUrl?: string | null;
+  imageIndex?: number | null;
   price: number;
+  stock: number;
   discountPercentage: number;
   discountExpiry: string | null;
   finalPrice: number;
-  stock: number;
-  sku: string | null;
+  sku?: string | null;
 }
 
 export interface GetListing {
