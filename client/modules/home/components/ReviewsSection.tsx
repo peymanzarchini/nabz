@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiResponse } from "@/types";
 import { getApiErrorMessage } from "@/utils/getApiErrorMessage";
+import { getLoginRedirectUrl } from "@/utils/redirect";
+import { useRouter } from "next/navigation";
 
 interface Review {
   id: string;
@@ -26,6 +28,7 @@ interface Props {
 const ReviewsSection = ({ listingId }: Props) => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
@@ -58,6 +61,11 @@ const ReviewsSection = ({ listingId }: Props) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+      toast.info("برای ثبت دیدگاه، ابتدا وارد شوید.");
+      router.push(getLoginRedirectUrl());
+      return;
+    }
     if (rating === 0) return toast.error("لطفاً امتیاز را انتخاب کنید.");
     if (comment.trim().length < 5) return toast.error("متن دیدگاه باید حداقل ۵ کاراکتر باشد.");
     mutation.mutate({ rating, comment });
@@ -119,9 +127,12 @@ const ReviewsSection = ({ listingId }: Props) => {
             </Button>
           </form>
         ) : (
-          <p className="text-center text-sm text-zinc-500 bg-zinc-50 dark:bg-zinc-800/50 p-4 rounded-lg">
-            برای ثبت دیدگاه، لطفاً ابتدا وارد حساب کاربری خود شوید.
-          </p>
+          <button
+            onClick={() => router.push(getLoginRedirectUrl())}
+            className="text-center text-sm text-primary bg-primary/5 p-4 rounded-sm hover:bg-primary/10 transition-colors cursor-pointer"
+          >
+            برای ثبت دیدگاه، وارد حساب کاربری خود شوید
+          </button>
         )}
       </div>
 

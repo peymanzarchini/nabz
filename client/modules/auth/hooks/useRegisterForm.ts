@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -15,6 +15,7 @@ import {
 
 export const useRegisterForm = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [step, setStep] = useState<1 | 2>(1);
   const [formData, setFormData] = useState<RegisterFormData | null>(null);
 
@@ -79,7 +80,11 @@ export const useRegisterForm = () => {
     try {
       await api.post("/auth/verify", { email: formData.email, code: data.code });
       toast.success("حساب کاربری با موفقیت فعال شد. لطفاً وارد شوید.");
-      router.push("/login");
+      const redirectParam = searchParams.get("redirect");
+      const loginUrl = redirectParam
+        ? `/login?redirect=${encodeURIComponent(redirectParam)}`
+        : "/login";
+      router.push(loginUrl);
     } catch (error) {
       toast.error(getApiErrorMessage(error));
     }

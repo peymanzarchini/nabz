@@ -199,11 +199,6 @@ class ListingService {
         {
           model: ListingVariant,
           as: "variants",
-          attributes: ["price", "finalPrice", "discountPercentage", "discountExpiry"],
-        },
-        {
-          model: ListingVariant,
-          as: "variants",
           attributes: [
             "id",
             "specs",

@@ -2,7 +2,7 @@
 
 import { use, useState } from "react";
 import dynamic from "next/dynamic";
-import { MapPin, Star, BadgeCheck, PackageSearch, ShieldCheck, MessageCircle } from "lucide-react";
+import { MapPin, Star, BadgeCheck, ShieldCheck, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useListingDetails } from "@/modules/home/hooks/useListings";
 import { ListingVariant } from "@/modules/home/types";
@@ -16,6 +16,8 @@ import { toast } from "sonner";
 import { getApiErrorMessage } from "@/utils/getApiErrorMessage";
 import { AxiosError } from "axios";
 import { useAuth } from "@/lib/providers/AuthProvider";
+import { getLoginRedirectUrl } from "@/utils/redirect";
+import ErrorState from "@/components/ui/ErrorState";
 
 const ListingMap = dynamic(() => import("@/modules/home/components/listings/ListingMap"), {
   ssr: false,
@@ -66,14 +68,12 @@ const ListingDetailsPage = ({ params }: { params: Promise<{ slug: string[] }> })
 
   if (isError || !listing) {
     return (
-      <div className="min-h-screen pt-28 pb-16 bg-background flex items-center justify-center">
-        <div className="text-center py-20 bg-card rounded-sm border border-border shadow-sm max-w-md w-full mx-4">
-          <PackageSearch className="h-16 w-16 text-destructive mx-auto mb-4" />
-          <p className="text-foreground font-bold text-lg">آگهی یافت نشد</p>
-          <p className="text-sm text-muted-foreground mt-2">
-            ممکن است آگهی حذف شده باشد یا لینک اشتباه باشد.
-          </p>
-        </div>
+      <div className="pt-28">
+        <ErrorState
+          title="آگهی یافت نشد"
+          message="ممکن است آگهی حذف شده باشد یا لینک اشتباه باشد."
+          icon="not-found"
+        />
       </div>
     );
   }
@@ -101,6 +101,7 @@ const ListingDetailsPage = ({ params }: { params: Promise<{ slug: string[] }> })
   const handleStartChat = async () => {
     if (!user) {
       toast.info("برای شروع گفتگو، ابتدا وارد حساب کاربری خود شوید.");
+      router.push(getLoginRedirectUrl());
       return;
     }
 
