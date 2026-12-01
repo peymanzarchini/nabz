@@ -18,7 +18,7 @@ export const panelLinks = [
     href: "/dashboard",
     label: "نمای کلی",
     icon: LayoutDashboard,
-    roles: ["admin", "seller", "customer"],
+    roles: ["admin", "seller"],
   },
   {
     href: "/dashboard/listings",
@@ -38,8 +38,12 @@ export const panelLinks = [
     icon: MessageSquare,
     roles: ["admin", "seller", "customer"],
   },
-
-  { href: "/dashboard/admin", label: "مدیریت آگهی‌ها", icon: ShieldCheck, roles: ["admin"] },
+  {
+    href: "/dashboard/admin",
+    label: "مدیریت آگهی‌ها",
+    icon: ShieldCheck,
+    roles: ["admin"],
+  },
   {
     href: "/dashboard/admin/categories",
     label: "مدیریت دسته‌بندی‌ها",
@@ -52,13 +56,6 @@ export const panelLinks = [
     icon: MessageSquare,
     roles: ["admin"],
   },
-  // {
-  //   href: "/dashboard/ai-assistant",
-  //   label: "دستیار هوشمند",
-  //   icon: Bot,
-  //   roles: ["admin", "seller", "customer"],
-  // },
-
   {
     href: "/dashboard/settings",
     label: "تنظیمات",

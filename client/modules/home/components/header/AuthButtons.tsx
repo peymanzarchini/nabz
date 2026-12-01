@@ -23,7 +23,6 @@ const AuthButtons = ({ user, loading, logout, isMobile = false, onNavigate }: Au
         {user ? (
           <>
             <div className="flex items-center gap-3 bg-secondary/50 rounded-lg p-3 mb-2">
-              {/* ✅ رنگ آواتار هم به primary تغییر کرد */}
               <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm shrink-0 overflow-hidden">
                 {user.avatar ? (
                   <Image
@@ -46,18 +45,19 @@ const AuthButtons = ({ user, loading, logout, isMobile = false, onNavigate }: Au
               </div>
             </div>
 
-            {/* ✅ دکمه داشبورد در موبایل */}
             <Button
               asChild
               size="lg"
               className="w-full h-12 text-base font-bold cursor-pointer rounded-sm"
             >
-              <Link href="/dashboard" onClick={onNavigate}>
+              <Link
+                href={user.role === "customer" ? "/dashboard/messages" : "/dashboard"}
+                onClick={onNavigate}
+              >
                 <LayoutDashboard className="h-5 w-5" /> داشبورد
               </Link>
             </Button>
 
-            {/* ✅ دکمه خروج در موبایل */}
             <Button
               variant="destructive"
               size="lg"
@@ -72,7 +72,6 @@ const AuthButtons = ({ user, loading, logout, isMobile = false, onNavigate }: Au
           </>
         ) : (
           <div className="flex flex-col gap-3">
-            {/* ✅ دکمه ورود در موبایل */}
             <Button
               asChild
               variant="outline"
@@ -84,7 +83,6 @@ const AuthButtons = ({ user, loading, logout, isMobile = false, onNavigate }: Au
               </Link>
             </Button>
 
-            {/* ✅ دکمه ثبت‌نام در موبایل */}
             <Button
               asChild
               size="lg"
@@ -106,7 +104,10 @@ const AuthButtons = ({ user, loading, logout, isMobile = false, onNavigate }: Au
       {user ? (
         <>
           <Button asChild size="lg" className="h-11 text-sm font-bold cursor-pointer rounded-sm">
-            <Link href="/dashboard">
+            <Link
+              href={user.role === "customer" ? "/dashboard/messages" : "/dashboard"}
+              onClick={onNavigate}
+            >
               <LayoutDashboard className="h-4 w-4" /> داشبورد
             </Link>
           </Button>

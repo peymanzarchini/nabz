@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Loader2, MessageSquare, PackagePlus } from "lucide-react";
 import { useAuth } from "@/lib/providers/AuthProvider";
 import { useDashboardStats } from "@/modules/panel/hooks/useAdmin";
-import { Button } from "@/components/ui/button";
 import { adminCardsConfig, statCardsConfig } from "@/modules/panel/data";
 import StatCard from "@/modules/panel/components/StatCard";
 
@@ -59,21 +58,23 @@ const MainPage = () => {
         </div>
       )}
 
-      <div className="bg-card border border-border rounded-sm p-6 shadow-sm">
+      <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
         <h2 className="text-lg font-bold text-foreground mb-4">دسترسی سریع</h2>
         <div className="flex flex-wrap gap-3">
-          <Button asChild variant="secondary" className="rounded-lg cursor-pointer">
+          {user?.role !== "customer" && (
             <Link href="/dashboard/create-listing">
-              <PackagePlus className="h-4 w-4" />
-              ثبت آگهی جدید
+              <button className="flex items-center gap-2 px-4 py-2.5 bg-primary/10 text-primary rounded-sm font-medium text-sm hover:bg-primary/20 transition-colors cursor-pointer">
+                <PackagePlus className="h-4 w-4" />
+                ثبت آگهی جدید
+              </button>
             </Link>
-          </Button>
-          <Button asChild variant="outline" className="rounded-lg cursor-pointer">
-            <Link href="/dashboard/messages">
+          )}
+          <Link href="/dashboard/messages">
+            <button className="flex items-center gap-2 px-4 py-2.5 bg-secondary text-secondary-foreground rounded-sm font-medium text-sm hover:bg-secondary/80 transition-colors cursor-pointer">
               <MessageSquare className="h-4 w-4" />
               صندوق پیام‌ها
-            </Link>
-          </Button>
+            </button>
+          </Link>
         </div>
       </div>
     </div>

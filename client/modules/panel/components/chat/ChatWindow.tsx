@@ -149,7 +149,7 @@ const ChatWindow = ({
               value={messageText}
               onChange={handleInputChange}
               placeholder="پیام خود را بنویسید..."
-              className="flex-1 bg-muted/40 border-input rounded-sm"
+              className="flex-1 h-11 bg-muted/40 border-input rounded-sm"
             />
             <Button
               type="submit"

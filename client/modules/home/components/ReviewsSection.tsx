@@ -120,7 +120,7 @@ const ReviewsSection = ({ listingId }: Props) => {
             <Button
               type="submit"
               disabled={mutation.isPending}
-              className="bg-linear-to-r from-violet-600 to-teal-500 text-white rounded-sm cursor-pointer"
+              className="text-white rounded-sm cursor-pointer w-full sm:w-40 py-4"
             >
               {mutation.isPending ? <Loader2 className="animate-spin ml-2" /> : null}
               ثبت دیدگاه
