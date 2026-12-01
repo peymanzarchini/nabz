@@ -27,7 +27,8 @@ export function proxy(request: NextRequest) {
   const guestOnlyRoutes = ["/login", "/register"];
 
   if (pathname.startsWith("/dashboard") && !isAuthenticated) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    const redirectUrl = `/login?redirect=${encodeURIComponent(pathname)}`;
+    return NextResponse.redirect(new URL(redirectUrl, request.url));
   }
 
   if (guestOnlyRoutes.includes(pathname) && isAuthenticated) {

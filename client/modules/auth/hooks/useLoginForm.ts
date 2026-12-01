@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -16,6 +16,7 @@ import {
   VerifyOtpData,
   verifyOtpSchema,
 } from "@/modules/auth/validations";
+import { getSafeRedirectUrl } from "@/utils/redirect";
 
 export const useLoginForm = () => {
   const [loginMethod, setLoginMethod] = useState<"email" | "phone">("email");
@@ -30,6 +31,7 @@ export const useLoginForm = () => {
 
   const { updateUser } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   useEffect(() => {
     if (loginMethod === "phone" && otpStep === 2 && isTimerActive && timeLeft > 0) {
@@ -52,7 +54,7 @@ export const useLoginForm = () => {
       if (res.data.success && res.data.body) {
         updateUser(res.data.body);
         toast.success("ورود با موفقیت انجام شد!");
-        router.replace("/");
+        router.replace(getSafeRedirectUrl(searchParams.get("redirect")));
       }
     } catch (error) {
       const axiosError = error as AxiosError<ApiErrorResponse>;
@@ -83,7 +85,7 @@ export const useLoginForm = () => {
       if (res.data.success && res.data.body) {
         updateUser(res.data.body);
         toast.success("ورود با موفقیت انجام شد!");
-        router.replace("/");
+        router.replace(getSafeRedirectUrl(searchParams.get("redirect")));
       }
     } catch (error) {
       const axiosError = error as AxiosError<ApiErrorResponse>;

@@ -19,7 +19,6 @@ const HeroSection = () => {
           <h1 className="text-3xl sm:text-5xl lg:text-7xl font-black tracking-normal text-foreground leading-tight">
             <span className="whitespace-nowrap">هر کاری داری،</span>
             <br className="hidden md:block" />
-            {/* ✅ گرادیانت متن با پالت آبی جدید */}
             <span className="bg-linear-to-l from-primary to-secondary-foreground bg-clip-text text-transparent whitespace-nowrap">
               یه نبض کافیه!
             </span>
@@ -31,7 +30,7 @@ const HeroSection = () => {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
-            <Link href="/register" className="w-full sm:w-auto">
+            <Link href="/register" className="w-full sm:w-40">
               <Button
                 size="lg"
                 className="w-full text-base h-12 transition-all hover:scale-105 group cursor-pointer rounded-sm"
@@ -41,7 +40,7 @@ const HeroSection = () => {
               </Button>
             </Link>
 
-            <Link href="/listings" className="w-full sm:w-auto">
+            <Link href="/listings" className="w-full sm:w-40">
               <Button
                 size="lg"
                 variant="outline"
