@@ -216,7 +216,7 @@ const EditListingPage = () => {
           <Button
             type="submit"
             disabled={form.isSubmitting}
-            className="bg-linear-to-r from-violet-600 to-teal-500 text-white cursor-pointer rounded-sm"
+            className="text-white cursor-pointer rounded-sm"
           >
             {form.isSubmitting ? <Loader2 className="animate-spin ml-2" /> : null}
             ذخیره تغییرات

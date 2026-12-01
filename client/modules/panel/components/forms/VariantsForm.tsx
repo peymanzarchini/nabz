@@ -279,7 +279,13 @@ const VariantsForm = ({
                       isSelected ? "border-primary ring-2 ring-primary/30" : "border-border"
                     }`}
                   >
-                    <Image src={img.src} alt="" className="w-full h-full object-cover" />
+                    <Image
+                      src={img.src}
+                      alt=""
+                      className="w-full h-full object-cover"
+                      width={200}
+                      height={200}
+                    />
                     {isSelected && (
                       <span className="absolute top-0.5 right-0.5 bg-primary text-primary-foreground rounded-full p-0.5">
                         <Check className="w-3 h-3" />
