@@ -9,23 +9,18 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // دکمه اصلی (آبی تیره/روشن)
         default:
           "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 active:scale-[0.98]",
 
-        // دکمه ثانویه (آبی بسیار ملایم)
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
 
-        // دکمه حاشیه‌دار (Outline)
         outline:
           "border-border bg-background hover:bg-secondary hover:text-secondary-foreground aria-expanded:bg-secondary aria-expanded:text-secondary-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
 
-        // دکمه شیشه‌ای (Ghost)
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
 
-        // دکمه مخرب (قرمز)
         destructive:
           "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
 
