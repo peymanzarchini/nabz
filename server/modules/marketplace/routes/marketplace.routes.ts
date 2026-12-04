@@ -33,6 +33,16 @@ import {
   sendMessageSchema,
   startConversationSchema,
 } from "../validations/conversation.schema.js";
+import { walletController } from "../controller/wallet.controller.js";
+import { cartController } from "../controller/cart.controller.js";
+import { orderController } from "../controller/order.controller.js";
+import {
+  addToCartSchema,
+  checkoutSchema,
+  depositSchema,
+  updateCartQuantitySchema,
+  withdrawSchema,
+} from "../validations/cart.schema.js";
 
 const router = Router();
 
@@ -98,6 +108,26 @@ router.delete(
 );
 
 router.post("/listings/:id/reviews", validate(createReviewSchema), reviewController.createReview);
+
+router.get("/wallet/balance", walletController.getBalance);
+router.post("/wallet/deposit", validate(depositSchema), walletController.deposit);
+router.post("/wallet/withdraw", validate(withdrawSchema), walletController.withdraw);
+router.get("/wallet/transactions", walletController.getTransactions);
+
+router.get("/cart", cartController.getCart);
+router.post("/cart/items", validate(addToCartSchema), cartController.addToCart);
+router.patch(
+  "/cart/items/:itemId",
+  validate(updateCartQuantitySchema),
+  cartController.updateQuantity,
+);
+router.delete("/cart/items/:itemId", cartController.removeFromCart);
+router.delete("/cart", cartController.clearCart);
+router.get("/cart/count", cartController.getCartCount);
+
+router.post("/orders/checkout", validate(checkoutSchema), orderController.checkout);
+router.get("/orders", orderController.getOrders);
+router.get("/orders/:id", orderController.getOrderById);
 
 router.use(moderatorAccess);
 
