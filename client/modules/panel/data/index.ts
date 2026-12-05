@@ -1,4 +1,5 @@
 import {
+  ClipboardList,
   // Bot,
   Clock,
   LayoutDashboard,
@@ -8,8 +9,10 @@ import {
   PackagePlus,
   Settings,
   ShieldCheck,
+  ShoppingCart,
   Tags,
   TrendingUp,
+  Wallet,
   XCircle,
 } from "lucide-react";
 
@@ -55,6 +58,24 @@ export const panelLinks = [
     label: "مدیریت دیدگاه‌ها",
     icon: MessageSquare,
     roles: ["admin"],
+  },
+  {
+    href: "/dashboard/wallet",
+    label: "کیف پول",
+    icon: Wallet,
+    roles: ["admin", "seller", "customer"],
+  },
+  {
+    href: "/dashboard/cart",
+    label: "سبد خرید",
+    icon: ShoppingCart,
+    roles: ["admin", "seller", "customer"],
+  },
+  {
+    href: "/dashboard/orders",
+    label: "سفارش‌های من",
+    icon: ClipboardList,
+    roles: ["admin", "seller", "customer"],
   },
   {
     href: "/dashboard/settings",

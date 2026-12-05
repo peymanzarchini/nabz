@@ -55,6 +55,10 @@ class CartService {
     const listing = await Listing.findByPk(listingId);
     if (!listing) throw HttpError.notFound("آگهی یافت نشد.");
 
+    if (listing.userId === userId) {
+      throw HttpError.badRequest("شما نمی‌توانید آگهی خودتان را به سبد خرید اضافه کنید.");
+    }
+
     const variant = await ListingVariant.findByPk(variantId);
 
     if (!variant || variant.listingId !== listingId) {
