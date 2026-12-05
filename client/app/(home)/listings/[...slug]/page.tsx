@@ -2,7 +2,7 @@
 
 import { use, useState } from "react";
 import dynamic from "next/dynamic";
-import { MapPin, Star, BadgeCheck, ShieldCheck, MessageCircle } from "lucide-react";
+import { MapPin, Star, BadgeCheck, ShieldCheck, MessageCircle, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useListingDetails } from "@/modules/home/hooks/useListings";
 import { ListingVariant } from "@/modules/home/types";
@@ -18,6 +18,7 @@ import { AxiosError } from "axios";
 import { useAuth } from "@/lib/providers/AuthProvider";
 import { getLoginRedirectUrl } from "@/utils/redirect";
 import ErrorState from "@/components/ui/ErrorState";
+import { useAddToCart } from "@/modules/panel/hooks/useCart";
 
 const ListingMap = dynamic(() => import("@/modules/home/components/listings/ListingMap"), {
   ssr: false,
@@ -46,9 +47,36 @@ const ListingDetailsPage = ({ params }: { params: Promise<{ slug: string[] }> })
   const [selectedVariant, setSelectedVariant] = useState<ListingVariant | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
   const [showContact, setShowContact] = useState<boolean>(false);
-
+  const addToCartMutation = useAddToCart();
   const router = useRouter();
   const { user } = useAuth();
+
+  const handleAddToCart = () => {
+    if (!user) {
+      toast.info("برای خرید، ابتدا وارد شوید.");
+      router.push(getLoginRedirectUrl());
+      return;
+    }
+
+    const variant = activeVariant || listing?.variants?.[0];
+    if (!variant) {
+      toast.error("واریانتی برای خرید وجود ندارد.");
+      return;
+    }
+
+    if (variant.stock === 0) {
+      toast.error("این کالا ناموجود است.");
+      return;
+    }
+
+    addToCartMutation.mutate({
+      listingId: listing!.id,
+      variantId: variant.id,
+      quantity: 1,
+    });
+  };
+
+  const isOwner = user && listing?.userId === user.id;
 
   if (isLoading) {
     return (
@@ -270,6 +298,23 @@ const ListingDetailsPage = ({ params }: { params: Promise<{ slug: string[] }> })
                 <MessageCircle className="h-5 w-5 ml-2" />
                 شروع گفتگو با فروشنده
               </Button>
+
+              {!isOwner ? (
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="w-full h-12 text-base mb-3 cursor-pointer rounded-sm"
+                  disabled={addToCartMutation.isPending || activeVariant?.stock === 0}
+                  onClick={handleAddToCart}
+                >
+                  <ShoppingCart className="h-5 w-5 ml-2" />
+                  افزودن به سبد
+                </Button>
+              ) : (
+                <div className="w-full p-3 bg-muted/40 rounded-sm text-center text-sm text-muted-foreground mb-3">
+                  این آگهی متعلق به شماست و قابل خرید نیست.
+                </div>
+              )}
 
               <Button
                 variant="outline"

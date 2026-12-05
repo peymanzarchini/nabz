@@ -5,6 +5,7 @@ import { ForwardRefExoticComponent, RefAttributes } from "react";
 import { UseFormReturn } from "react-hook-form";
 import { PasswordFormValues, ProfileFormValues } from "../validations/settingsSchema";
 import { UseMutationResult } from "@tanstack/react-query";
+import { GetListing, ListingVariant } from "@/modules/home/types";
 
 export interface GetLocation {
   id: string;
@@ -120,4 +121,60 @@ export interface ProfileFormProps {
 export interface PasswordFormProps {
   passwordForm: UseFormReturn<PasswordFormValues>;
   passwordMutation: UseMutationResult<void, Error, PasswordFormValues, unknown>;
+}
+
+export interface WalletBalance {
+  balance: number;
+  walletId: string;
+}
+
+export interface WalletTransaction {
+  id: string;
+  type: string;
+  amount: number;
+  balanceAfter: number;
+  description: string | null;
+  orderId: string | null;
+  createdAt: string;
+}
+
+export interface CartItemData {
+  id: string;
+  cartId: string;
+  listingId: string;
+  variantId: string;
+  quantity: number;
+  listing?: GetListing;
+  variant?: ListingVariant;
+}
+
+export interface CartData {
+  items: CartItemData[];
+  totalAmount: number;
+  itemCount: number;
+}
+
+export interface OrderItemData {
+  id: string;
+  orderId: string;
+  listingId: string;
+  variantId: string;
+  sellerId: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
+  listing?: GetListing;
+  variant?: ListingVariant;
+}
+
+export interface OrderData {
+  id: string;
+  orderNumber: string;
+  userId: string;
+  totalAmount: number;
+  status: string;
+  shippingAddress: string | null;
+  notes: string | null;
+  createdAt: string;
+  items?: OrderItemData[];
 }
