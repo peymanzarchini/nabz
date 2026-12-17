@@ -14,7 +14,7 @@ import {
   sendPasswordChangedNotification,
   sendPasswordResetEmail,
   sendVerificationEmail,
-} from "@/utils/email.service.js";
+} from "@/modules/marketplace/services/email.service.js";
 import { formatAuthResponse } from "../format-response/formatAuthREsponse.js";
 import { Op } from "@sequelize/core";
 import { AuthResponse, LoginResponse } from "../types/index.js";

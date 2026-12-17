@@ -15,9 +15,13 @@ import { setupSwagger } from "@/config/swagger/index.js";
 
 const app: Express = express();
 
+// Trust Proxy
 app.set("trust proxy", 1);
+
+// Security
 app.use(helmet({ crossOriginResourcePolicy: false }));
 
+// CORS
 app.use(
   cors({
     origin: env.clientUrl,
@@ -27,6 +31,7 @@ app.use(
   }),
 );
 
+// Request Logger
 app.use(
   morgan(env.isDev ? "dev" : "combined", {
     stream: morganStream,
@@ -34,6 +39,7 @@ app.use(
   }),
 );
 
+// Rate Limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 500,
@@ -44,21 +50,31 @@ const limiter = rateLimit({
 
 app.use("/api", limiter);
 
-app.use(responseMiddleware);
+// Body Parsers
 app.use(express.json({ limit: "10kb" }));
 app.use(express.urlencoded({ extended: true, limit: "10kb" }));
+
+// Cookie Parser
 app.use(cookieParser());
 
+// Standard Response
+app.use(responseMiddleware);
+
+// Static Files
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
-app.use("/api", routes);
-
+// Swagger
 setupSwagger(app);
 
+// API Routes
+app.use("/api", routes);
+
+// 404 Handler
 app.use((_req, res) => {
   res.fail("Route not found", null, 404);
 });
 
+// Global Error Handler
 app.use(errorHandler);
 
 export { app };
