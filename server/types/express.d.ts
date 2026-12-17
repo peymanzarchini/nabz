@@ -1,4 +1,4 @@
-import { AuthenticatedUser } from "./index.ts";
+import type { AuthenticatedUser } from "./index.js";
 
 declare global {
   namespace Express {
@@ -7,7 +7,7 @@ declare global {
     }
 
     interface Response {
-      success: <T>(
+      success<T>(
         message: string,
         body: T,
         status?: number,
@@ -17,9 +17,9 @@ declare global {
           totalItems: number;
           totalPages: number;
         },
-      ) => Response;
+      ): Response;
 
-      fail: <T>(message: string, body?: T, status?: number) => Response;
+      fail<T>(message: string, body?: T, status?: number): Response;
     }
   }
 }
