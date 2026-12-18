@@ -14,8 +14,7 @@ import {
   sendPasswordChangedNotification,
   sendPasswordResetEmail,
   sendVerificationEmail,
-} from "@/modules/marketplace/services/email.service.js";
-import { formatAuthResponse } from "../format-response/formatAuthREsponse.js";
+} from "@/modules/auth/services/email.service.js";
 import { Op } from "@sequelize/core";
 import { AuthResponse, LoginResponse } from "../types/index.js";
 import {
@@ -30,6 +29,7 @@ import { env } from "@/config/env.js";
 import { logger } from "@/config/logger.js";
 import bcrypt from "bcrypt";
 import { sequelize } from "@/config/database.js";
+import { formatAuthResponse } from "../utils/auth.response.js";
 
 class AuthService {
   async register(data: RegisterInput): Promise<{ message: string }> {
@@ -381,7 +381,7 @@ class AuthService {
       throw HttpError.badRequest("توکن نامعتبر یا منقضی شده است");
     }
 
-    const user = await Auth.scope("withPassword").findByPk(decoded.id);
+    const user = await Auth.withScope("withPassword").findByPk(decoded.id);
     if (!user) throw HttpError.notFound("کاربر یافت نشد");
 
     user.password = data.newPassword;

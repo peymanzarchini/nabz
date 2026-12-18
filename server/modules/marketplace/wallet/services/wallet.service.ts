@@ -1,6 +1,6 @@
-import { sequelize } from "@/config/database.js";
-import { Wallet } from "../models/wallet.model.js";
 import { HttpError } from "@/utils/httpError.js";
+import { Wallet } from "../models/wallet.model.js";
+import { sequelize } from "@/config/database.js";
 import { WalletTransaction } from "../models/walletTransaction.model.js";
 import { TransactionType } from "../types/index.js";
 
@@ -20,7 +20,6 @@ class WalletService {
 
   async deposit(userId: string, amount: number, description?: string): Promise<Wallet> {
     if (amount <= 0) throw HttpError.badRequest("مبلغ باید بزرگتر از صفر باشد.");
-
     const wallet = await this.getOrCreateWallet(userId);
 
     return await sequelize.transaction(async (t) => {
@@ -72,7 +71,7 @@ class WalletService {
     });
   }
 
-  async withdraw(userId: string, amount: number, description?: string): Promise<Wallet> {
+  async withDraw(userId: string, amount: number, description?: string): Promise<Wallet> {
     if (amount <= 0) throw HttpError.badRequest("مبلغ باید بزرگتر از صفر باشد.");
 
     const wallet = await this.getOrCreateWallet(userId);

@@ -7,8 +7,9 @@ import {
   NonAttribute,
 } from "@sequelize/core";
 import { sequelize } from "@/config/database.js";
-import { Listing } from "./listing.model.js";
-import { ListingVariant } from "./variant.model.js";
+import { Listing } from "@/modules/marketplace/models/listing.model.js";
+import { ListingVariant } from "@/modules/marketplace/models/variant.model.js";
+import { Cart } from "./cart.model.js";
 
 export class CartItem extends Model<InferAttributes<CartItem>, InferCreationAttributes<CartItem>> {
   declare id: CreationOptional<string>;
@@ -19,6 +20,7 @@ export class CartItem extends Model<InferAttributes<CartItem>, InferCreationAttr
   declare readonly createdAt: CreationOptional<Date>;
   declare readonly updatedAt: CreationOptional<Date>;
 
+  declare cart?: NonAttribute<Cart>;
   declare listing?: NonAttribute<Listing>;
   declare variant?: NonAttribute<ListingVariant>;
 }

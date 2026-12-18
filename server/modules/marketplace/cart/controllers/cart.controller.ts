@@ -5,7 +5,7 @@ class CartController {
   async getCart(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const result = await cartService.getCart(req.user!.id);
-      res.success("سبد خرید.", {
+      res.success("سبد خرید", {
         items: result.items,
         totalAmount: result.totalAmount,
         itemCount: result.itemCount,
@@ -14,7 +14,6 @@ class CartController {
       next(error);
     }
   }
-
   async addToCart(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const { listingId, variantId, quantity } = req.body as {
@@ -28,7 +27,6 @@ class CartController {
       next(error);
     }
   }
-
   async updateQuantity(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const itemId = req.params.itemId as string;

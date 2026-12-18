@@ -1,5 +1,5 @@
-import { Auth } from "../model/auth.model.js";
-import { AuthResponse } from "../types/index.js";
+import { Auth } from "@/modules/auth/model/auth.model.js";
+import { AuthResponse } from "@/modules/auth/types/index.js";
 
 export function formatAuthResponse(user: Auth): AuthResponse {
   return {
