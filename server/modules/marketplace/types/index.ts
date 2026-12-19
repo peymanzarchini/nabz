@@ -78,13 +78,6 @@ export type CategoryWithSubs = {
   subcategories?: CategoryWithSubs[];
 };
 
-export enum TransactionType {
-  DEPOSIT = "deposit",
-  PURCHASE = "purchase",
-  REFUND = "refund",
-  WITHDRAW = "withdraw",
-}
-
 export enum OrderStatus {
   PENDING = "pending",
   PAID = "paid",
