@@ -6,7 +6,7 @@ import {
   Model,
 } from "@sequelize/core";
 import { sequelize } from "@/config/database.js";
-import { CategoryStatus } from "@/modules/marketplace/types/index.js";
+import { CategoryStatus } from "@/modules/marketplace/category/types/index.js";
 
 export class Category extends Model<InferAttributes<Category>, InferCreationAttributes<Category>> {
   declare id: CreationOptional<string>;
@@ -63,7 +63,7 @@ Category.init(
       defaultValue: null,
     },
     status: {
-      type: DataTypes.ENUM(CategoryStatus.DRAFT, CategoryStatus.ACTIVE, CategoryStatus.ARCHIVED),
+      type: DataTypes.ENUM(CategoryStatus.DRAFT, CategoryStatus.ARCHIVED, CategoryStatus.ARCHIVED),
       allowNull: false,
       defaultValue: CategoryStatus.DRAFT,
     },
@@ -73,7 +73,6 @@ Category.init(
       defaultValue: null,
       comment: "اسکیمای فیلدهای مشخصات یا { inheritFrom: 'uuid' } برای ارث‌بری",
     },
-
     hasSpecs: {
       type: DataTypes.BOOLEAN,
       allowNull: false,

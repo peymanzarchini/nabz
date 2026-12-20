@@ -121,10 +121,8 @@ class CategoryService {
       order: [["createdAt", "ASC"]],
     });
 
-    // ✅ تبدیل به plain object
     const plainCategories = JSON.parse(JSON.stringify(categories)) as CategoryWithSubs[];
 
-    // ✅ resolve ارث‌بری در حافظه
     resolveAllInheritance(plainCategories);
 
     return plainCategories;
@@ -201,6 +199,7 @@ class CategoryService {
     if (!category) throw HttpError.notFound("دسته‌بندی یافت نشد.");
 
     const hasSubCategories = await Category.count({ where: { parentId: id } });
+
     if (hasSubCategories > 0) {
       throw HttpError.badRequest("این دسته دارای زیردسته است و قابل حذف نیست.");
     }
