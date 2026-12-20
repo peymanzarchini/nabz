@@ -1,6 +1,8 @@
 import { Router } from "express";
 import cartRoutes from "@/modules/marketplace/cart/routes/cart.routes.js";
 import walletRoutes from "@/modules/marketplace/wallet/routes/wallet.routes.js";
+import globalCategoryRoutes from "@/modules/marketplace/category/routes/categoryGlobal.routes.js";
+import privateCategoryRoutes from "@/modules/marketplace/category/routes/categoryPrivate.routes.js";
 
 import {
   authenticate,
@@ -11,13 +13,11 @@ import {
 import { validate } from "@/middlewares/validate.middleware.js";
 import { uploadListingImages } from "@/middlewares/upload.middleware.js";
 
-import { categoryController } from "../controller/category.controller.js";
 import { listingController } from "../controller/listing.controller.js";
 import { locationController } from "../controller/location.controller.js";
 import { reviewController } from "../controller/review.controller.js";
 import { conversationController } from "../controller/conversation.controller.js";
 
-import { createCategorySchema, updateCategorySchema } from "../validations/category.schema.js";
 import {
   createListingSchema,
   deleteListingImageSchema,
@@ -40,7 +40,7 @@ import { checkoutSchema } from "../validations/cart.schema.js";
 
 const router = Router();
 
-router.get("/categories", categoryController.getAllCategories);
+router.use("/categories", globalCategoryRoutes);
 router.get("/locations", locationController.getAllLocations);
 router.get("/listings", validate(getListingQuerySchema), listingController.getAllListings);
 router.get("/listings/search-suggestions", listingController.searchSuggestions);
@@ -127,10 +127,7 @@ router.patch(
 
 router.use(adminOnly);
 
-router.get("/categories/all", categoryController.getAllCategoriesForAdmin);
-router.post("/categories", validate(createCategorySchema), categoryController.createCategory);
-router.patch("/categories/:id", validate(updateCategorySchema), categoryController.updateCategory);
-router.delete("/categories/:id", categoryController.deleteCategory);
+router.use("/categories", privateCategoryRoutes);
 
 router.patch(
   "/listings/:id/offer",

@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { CategoryStatus } from "../types/index.js";
 
-// ========================= Spec Field Schema =========================
 const specFieldTypes = ["string", "number", "dropdown", "boolean"] as const;
 
 const specFieldSchema = z.object({
@@ -12,15 +11,12 @@ const specFieldSchema = z.object({
   isVariant: z.boolean().optional().default(false),
 });
 
-// ========================= Inherit Schema =========================
 const inheritSchema = z.object({
-  inheritFrom: z.string().uuid("آیدی دسته‌بندی مرجع نامعتبر است"),
+  inheritFrom: z.uuid("آیدی دسته‌بندی مرجع نامعتبر است"),
 });
 
-// ========================= Specs Schema (combined) =========================
 const specsSchemaUnion = z.union([z.record(z.string(), specFieldSchema), inheritSchema, z.null()]);
 
-// ========================= Create Category =========================
 export const createCategorySchema = z.object({
   body: z.object({
     name: z
@@ -44,7 +40,6 @@ export const createCategorySchema = z.object({
   }),
 });
 
-// ========================= Update Category =========================
 export const updateCategorySchema = z.object({
   params: z.object({
     id: z.uuid("آیدی دسته‌بندی نامعتبر است"),
@@ -67,6 +62,5 @@ export const updateCategorySchema = z.object({
   }),
 });
 
-// ========================= Types =========================
 export type CreateCategoryInput = z.infer<typeof createCategorySchema>["body"];
 export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>["body"];

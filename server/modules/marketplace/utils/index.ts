@@ -79,36 +79,6 @@ export function resolveAllInheritance(categories: CategoryWithSubs[]): void {
   resolveAll(categories);
 }
 
-export async function resolveSpecsInheritance(categories: CategoryWithSubs[]): Promise<void> {
-  for (const cat of categories) {
-    if (isInheritSchema(cat.specsSchema)) {
-      const sourceCat = await Category.findByPk(cat.specsSchema.inheritFrom, {
-        attributes: ["specsSchema", "hasSpecs"],
-      });
-
-      if (sourceCat?.specsSchema) {
-        if (isInheritSchema(sourceCat.specsSchema)) {
-          await resolveSpecsInheritance([
-            { ...sourceCat.toJSON(), subcategories: [] } as CategoryWithSubs,
-          ]);
-          const refreshed = await Category.findByPk(cat.specsSchema.inheritFrom, {
-            attributes: ["specsSchema"],
-          });
-          cat.specsSchema = refreshed?.specsSchema ?? null;
-        } else {
-          cat.specsSchema = sourceCat.specsSchema as SpecsSchema;
-        }
-      } else {
-        cat.specsSchema = null;
-      }
-    }
-
-    if (cat.subcategories && cat.subcategories.length > 0) {
-      await resolveSpecsInheritance(cat.subcategories);
-    }
-  }
-}
-
 export async function resolveCategorySpecsSchema(
   categoryId: string,
   visited = new Set<string>(),
