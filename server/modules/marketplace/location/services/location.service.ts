@@ -5,6 +5,7 @@ import { CreateLocationInput } from "../validations/location.schema.js";
 class LocationService {
   async createLocation(data: CreateLocationInput) {
     const existing = await Location.findOne({ where: { slug: data.slug } });
+
     if (existing) throw HttpError.conflict("این اسلاگ قبلاً ثبت شده است.");
 
     if (data.parentId) {

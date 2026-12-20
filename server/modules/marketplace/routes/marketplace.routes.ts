@@ -3,6 +3,8 @@ import cartRoutes from "@/modules/marketplace/cart/routes/cart.routes.js";
 import walletRoutes from "@/modules/marketplace/wallet/routes/wallet.routes.js";
 import globalCategoryRoutes from "@/modules/marketplace/category/routes/categoryGlobal.routes.js";
 import privateCategoryRoutes from "@/modules/marketplace/category/routes/categoryPrivate.routes.js";
+import globalLocationRoutes from "@/modules/marketplace/location/routes/locationGlobal.routes.js";
+import privateLocationRoutes from "@/modules/marketplace/location/routes/locationPrivate.routes.js";
 
 import {
   authenticate,
@@ -14,7 +16,7 @@ import { validate } from "@/middlewares/validate.middleware.js";
 import { uploadListingImages } from "@/middlewares/upload.middleware.js";
 
 import { listingController } from "../controller/listing.controller.js";
-import { locationController } from "../controller/location.controller.js";
+
 import { reviewController } from "../controller/review.controller.js";
 import { conversationController } from "../controller/conversation.controller.js";
 
@@ -28,7 +30,7 @@ import {
   updateListingSchema,
   updateListingStatusSchema,
 } from "../validations/listing.schema.js";
-import { createLocationSchema } from "../validations/location.schema.js";
+
 import { createReviewSchema, updateReviewStatusSchema } from "../validations/review.schema.js";
 import {
   getConversationMessagesSchema,
@@ -41,7 +43,7 @@ import { checkoutSchema } from "../validations/cart.schema.js";
 const router = Router();
 
 router.use("/categories", globalCategoryRoutes);
-router.get("/locations", locationController.getAllLocations);
+router.use("/locations", globalLocationRoutes);
 router.get("/listings", validate(getListingQuerySchema), listingController.getAllListings);
 router.get("/listings/search-suggestions", listingController.searchSuggestions);
 router.get(
@@ -135,6 +137,6 @@ router.patch(
   listingController.toggleAmazingOffer,
 );
 
-router.post("/locations", validate(createLocationSchema), locationController.createLocation);
+router.use("/locations", privateLocationRoutes);
 
 export default router;
