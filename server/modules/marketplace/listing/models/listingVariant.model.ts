@@ -33,7 +33,11 @@ ListingVariant.init(
     },
     listingId: { type: DataTypes.UUID, allowNull: false },
     specs: { type: DataTypes.JSON, allowNull: false, defaultValue: {} },
-    price: { type: DataTypes.BIGINT, allowNull: false, validate: { min: 0 } },
+    price: {
+      type: DataTypes.BIGINT,
+      allowNull: false,
+      validate: { min: 0 },
+    },
     discountPercentage: {
       type: DataTypes.TINYINT,
       allowNull: false,
@@ -50,7 +54,7 @@ ListingVariant.init(
   {
     sequelize,
     modelName: "ListingVariant",
-    tableName: "listing_variants",
+    tableName: "listing-variants",
     hooks: {
       beforeSave: (variant: ListingVariant) => {
         const hasActiveDiscount =

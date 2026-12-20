@@ -8,11 +8,11 @@ import {
 } from "@sequelize/core";
 import { sequelize } from "@/config/database.js";
 import { ListingCondition, ListingStatus, SpecValue } from "../types/index.js";
-import { ListingVariant } from "./variant.model.js";
-import { Category } from "./category.model.js";
-import { Location } from "./location.model.js";
+import { Category } from "../../category/models/category.model.js";
+import { Location } from "../../location/models/location.model.js";
 import { Auth } from "@/modules/auth/model/auth.model.js";
-import { Review } from "./review.model.js";
+import { ListingVariant } from "./listingVariant.model.js";
+import { Review } from "../../reviews/models/review.model.js";
 
 export class Listing extends Model<InferAttributes<Listing>, InferCreationAttributes<Listing>> {
   declare id: CreationOptional<string>;
@@ -30,9 +30,7 @@ export class Listing extends Model<InferAttributes<Listing>, InferCreationAttrib
 
   declare thumbnail: CreationOptional<string | null>;
   declare images: string[];
-
   declare specs: CreationOptional<Record<string, SpecValue>>;
-
   declare minPrice: CreationOptional<number>;
 
   declare averageRating: CreationOptional<number>;
@@ -65,12 +63,12 @@ Listing.init(
     title: {
       type: DataTypes.STRING(100),
       allowNull: false,
-      validate: { notEmpty: { msg: "Title is required" } },
+      validate: { notEmpty: { msg: "عنوان الزامی میباشد." } },
     },
     description: {
       type: DataTypes.TEXT,
       allowNull: false,
-      validate: { notEmpty: { msg: "Description is required" } },
+      validate: { notEmpty: { msg: "توضیحات الزامی میباشد." } },
     },
     slug: {
       type: DataTypes.STRING,
@@ -96,30 +94,45 @@ Listing.init(
       ),
       defaultValue: ListingStatus.PENDING,
     },
-
-    cityId: { type: DataTypes.UUID, allowNull: false },
-    districtId: { type: DataTypes.UUID, allowNull: true },
+    cityId: {
+      type: DataTypes.UUID,
+      allowNull: false,
+    },
+    districtId: {
+      type: DataTypes.UUID,
+      allowNull: true,
+    },
     latitude: { type: DataTypes.DECIMAL(10, 8), allowNull: true },
     longitude: { type: DataTypes.DECIMAL(11, 8), allowNull: true },
-
-    thumbnail: { type: DataTypes.STRING, allowNull: true },
-    images: { type: DataTypes.JSON, allowNull: false, defaultValue: [] },
-
+    thumbnail: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    images: {
+      type: DataTypes.JSON,
+      allowNull: false,
+      defaultValue: [],
+    },
     specs: {
       type: DataTypes.JSON,
       allowNull: true,
       defaultValue: {},
     },
-
     minPrice: {
       type: DataTypes.BIGINT,
       allowNull: false,
       defaultValue: 0,
       validate: { min: 0 },
     },
-
-    averageRating: { type: DataTypes.FLOAT, defaultValue: 0, validate: { min: 0, max: 5 } },
-    reviewCount: { type: DataTypes.INTEGER, defaultValue: 0 },
+    averageRating: {
+      type: DataTypes.FLOAT,
+      defaultValue: 0,
+      validate: { min: 0, max: 5 },
+    },
+    reviewCount: {
+      type: DataTypes.INTEGER,
+      defaultValue: 0,
+    },
     aiReviewSummary: { type: DataTypes.TEXT, allowNull: true },
 
     isAmazingOffer: { type: DataTypes.BOOLEAN, defaultValue: false },
@@ -128,7 +141,6 @@ Listing.init(
       allowNull: true,
       defaultValue: null,
     },
-
     categoryId: { type: DataTypes.UUID, allowNull: false },
     userId: { type: DataTypes.UUID, allowNull: false },
     createdAt: DataTypes.DATE,
@@ -138,13 +150,6 @@ Listing.init(
     sequelize,
     modelName: "Listing",
     tableName: "listings",
-    indexes: [
-      { fields: ["userId"] },
-      { fields: ["categoryId"] },
-      { fields: ["status"] },
-      { fields: ["cityId"] },
-      { fields: ["isAmazingOffer"] },
-      { fields: ["minPrice"] },
-    ],
+    indexes: [{ fields: ["userId"] }, { fields: ["categoryId"] }],
   },
 );
