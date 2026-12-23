@@ -5,54 +5,32 @@ import globalCategoryRoutes from "@/modules/marketplace/category/routes/category
 import privateCategoryRoutes from "@/modules/marketplace/category/routes/categoryPrivate.routes.js";
 import globalLocationRoutes from "@/modules/marketplace/location/routes/locationGlobal.routes.js";
 import privateLocationRoutes from "@/modules/marketplace/location/routes/locationPrivate.routes.js";
+import globalListingRoutes from "@/modules/marketplace/listing/routes/listingGlobal.routes.js";
+import privateListingRoutes from "@/modules/marketplace/listing/routes/listingPrivate.routes.js";
+import moderatorListingRoutes from "@/modules/marketplace/listing/routes/listingModerator.routes.js";
+import adminListingRoutes from "@/modules/marketplace/listing/routes/listingAdmin.routes.js";
 
-import {
-  authenticate,
-  sellerAccess,
-  moderatorAccess,
-  adminOnly,
-} from "@/middlewares/auth.middleware.js";
+import { authenticate, moderatorAccess, adminOnly } from "@/middlewares/auth.middleware.js";
 import { validate } from "@/middlewares/validate.middleware.js";
-import { uploadListingImages } from "@/middlewares/upload.middleware.js";
-
-import { listingController } from "../controller/listing.controller.js";
 
 import { reviewController } from "../controller/review.controller.js";
 import { conversationController } from "../controller/conversation.controller.js";
 
-import {
-  createListingSchema,
-  deleteListingImageSchema,
-  getListingQuerySchema,
-  idOrSlugParamSchema,
-  idParamSchema,
-  toggleAmazingOfferSchema,
-  updateListingSchema,
-  updateListingStatusSchema,
-} from "../validations/listing.schema.js";
-
-import { createReviewSchema, updateReviewStatusSchema } from "../validations/review.schema.js";
 import {
   getConversationMessagesSchema,
   sendMessageSchema,
   startConversationSchema,
 } from "../validations/conversation.schema.js";
 import { orderController } from "../controller/order.controller.js";
-import { checkoutSchema } from "../validations/cart.schema.js";
+import { listingController } from "../listing/controllers/listing.controller.js";
+import { checkoutSchema } from "../cart/validations/cart.schema.js";
+import { updateReviewStatusSchema } from "../reviews/validations/review.schema.js";
 
 const router = Router();
 
 router.use("/categories", globalCategoryRoutes);
 router.use("/locations", globalLocationRoutes);
-router.get("/listings", validate(getListingQuerySchema), listingController.getAllListings);
-router.get("/listings/search-suggestions", listingController.searchSuggestions);
-router.get(
-  "/listings/filters",
-  validate(getListingQuerySchema),
-  listingController.getCategoryFilters,
-);
-router.get("/listings/:id", validate(idOrSlugParamSchema), listingController.getListingById);
-router.get("/listings/:id/reviews", reviewController.getListingReviews);
+router.use("/listings", globalListingRoutes);
 
 router.use(authenticate);
 
@@ -76,34 +54,7 @@ router.get(
 
 router.get("/conversations/unread-count", conversationController.getUnreadCount);
 
-router.post(
-  "/listings",
-  sellerAccess,
-  uploadListingImages,
-  validate(createListingSchema),
-  listingController.createListing,
-);
-router.patch(
-  "/listings/:id",
-  sellerAccess,
-  uploadListingImages,
-  validate(updateListingSchema),
-  listingController.updateListing,
-);
-router.delete(
-  "/listings/:id",
-  sellerAccess,
-  validate(idParamSchema),
-  listingController.deleteListing,
-);
-router.delete(
-  "/listings/:id/images",
-  sellerAccess,
-  validate(deleteListingImageSchema),
-  listingController.deleteListingImage,
-);
-
-router.post("/listings/:id/reviews", validate(createReviewSchema), reviewController.createReview);
+router.use("/listings", privateListingRoutes);
 
 router.use("/wallet", walletRoutes);
 router.use("/cart", cartRoutes);
@@ -121,21 +72,13 @@ router.patch(
   reviewController.updateReviewStatus,
 );
 
-router.patch(
-  "/listings/:id/status",
-  validate(updateListingStatusSchema),
-  listingController.updateListingStatus,
-);
+router.use("/listings", moderatorListingRoutes);
 
 router.use(adminOnly);
 
 router.use("/categories", privateCategoryRoutes);
 
-router.patch(
-  "/listings/:id/offer",
-  validate(toggleAmazingOfferSchema),
-  listingController.toggleAmazingOffer,
-);
+router.use("/listings", adminListingRoutes);
 
 router.use("/locations", privateLocationRoutes);
 

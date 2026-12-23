@@ -1,8 +1,8 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { z } from "zod";
 import { ListingCondition, ListingStatus } from "../types/index.js";
+import { parseJsonArray, parseJsonObject } from "../utils/index.js";
 
-const specValueSchema = z.union([z.string(), z.number(), z.boolean(), z.null()]);
+const specValueSchema = z.union([z.string(), z.number(), z.boolean()]);
 const specsObjectSchema = z.record(z.string(), specValueSchema);
 
 const variantSchema = z.object({
@@ -28,30 +28,6 @@ const variantSchema = z.object({
   sku: z.string().optional().nullable(),
 });
 
-const parseJsonObject = (
-  val: string | null | undefined,
-  ctx: z.RefinementCtx,
-  errorMsg: string,
-) => {
-  if (!val) return {};
-  try {
-    return JSON.parse(val);
-  } catch (e) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: errorMsg });
-    return z.NEVER;
-  }
-};
-
-const parseJsonArray = (val: string | null | undefined, ctx: z.RefinementCtx, errorMsg: string) => {
-  if (!val) return [];
-  try {
-    return JSON.parse(val);
-  } catch (e) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: errorMsg });
-    return z.NEVER;
-  }
-};
-
 export const createListingSchema = z.object({
   body: z.object({
     title: z
@@ -68,22 +44,18 @@ export const createListingSchema = z.object({
       .optional()
       .transform((v) => v === "true"),
     condition: z.enum([ListingCondition.NEW, ListingCondition.USED]),
-
     cityId: z.uuid("آیدی شهر نامعتبر است"),
     districtId: z.uuid().optional().nullable(),
     latitude: z.coerce.number().optional().nullable(),
     longitude: z.coerce.number().optional().nullable(),
-
     categoryId: z.uuid("آیدی دسته بندی نامعتبر است."),
     thumbnailIndex: z.coerce.number().int().min(0).optional().default(0),
-
     specs: z
       .string()
       .optional()
       .nullable()
       .transform((val, ctx) => parseJsonObject(val, ctx, "فرمت specs باید یک JSON معتبر باشد"))
       .pipe(specsObjectSchema),
-
     variants: z
       .string()
       .optional()

@@ -1,17 +1,17 @@
 import { Auth } from "@/modules/auth/model/auth.model.js";
-import { Cart } from "@/modules/marketplace/models/cart.model.js";
-import { CartItem } from "@/modules/marketplace/models/cartItem.model.js";
-import { Category } from "@/modules/marketplace/models/category.model.js";
+import { Cart } from "@/modules/marketplace/cart/models/cart.model.js";
+import { CartItem } from "@/modules/marketplace/cart/models/cartItem.model.js";
+import { Category } from "@/modules/marketplace/category/models/category.model.js";
+import { Listing } from "@/modules/marketplace/listing/models/listing.model.js";
+import { ListingVariant } from "@/modules/marketplace/listing/models/listingVariant.model.js";
+import { Location } from "@/modules/marketplace/location/models/location.model.js";
 import { Conversation } from "@/modules/marketplace/models/conversation.model.js";
-import { Listing } from "@/modules/marketplace/models/listing.model.js";
-import { Location } from "@/modules/marketplace/models/location.model.js";
 import { Message } from "@/modules/marketplace/models/message.model.js";
 import { Order } from "@/modules/marketplace/models/order.model.js";
 import { OrderItem } from "@/modules/marketplace/models/orderItem.model.js";
 import { Review } from "@/modules/marketplace/models/review.model.js";
-import { ListingVariant } from "@/modules/marketplace/models/variant.model.js";
-import { Wallet } from "@/modules/marketplace/models/wallet.model.js";
-import { WalletTransaction } from "@/modules/marketplace/models/walletTransaction.model.js";
+import { Wallet } from "@/modules/marketplace/wallet/models/wallet.model.js";
+import { WalletTransaction } from "@/modules/marketplace/wallet/models/walletTransaction.model.js";
 
 export function setupAssociations() {
   Auth.hasMany(Listing, { foreignKey: "userId", as: "listings", inverse: "user" });
