@@ -64,13 +64,6 @@ OrderItem.init(
     sequelize,
     modelName: "OrderItem",
     tableName: "order_items",
-    indexes: [
-      {
-        fields: ["orderId"],
-      },
-      {
-        fields: ["sellerId"],
-      },
-    ],
+    indexes: [{ fields: ["orderId"] }, { fields: ["sellerId"] }],
   },
 );

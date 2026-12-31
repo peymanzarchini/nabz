@@ -1,6 +1,6 @@
 import { HttpError } from "@/utils/httpError.js";
-import { Listing } from "../../models/listing.model.js";
-import { ListingVariant } from "../../models/variant.model.js";
+import { Listing } from "@/modules/marketplace/listing/models/listing.model.js";
+import { ListingVariant } from "@/modules/marketplace/listing/models/listingVariant.model.js";
 import { Cart } from "../models/cart.model.js";
 import { CartItem } from "../models/cartItem.model.js";
 

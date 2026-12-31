@@ -1,26 +1,25 @@
 import { HttpError } from "@/utils/httpError.js";
-import { Category } from "../models/category.model.js";
+import { Category } from "../../category/models/category.model.js";
 import {
   CreateListingInput,
   GetListingQuery,
   UpdateListingInput,
   UpdateListingStatusInput,
 } from "../validations/listing.schema.js";
+import { generateSlug } from "@/utils/slugify.js";
+import { sequelize } from "@/config/database.js";
 import { Listing } from "../models/listing.model.js";
-import { ListingVariant } from "../models/variant.model.js";
 import { ListingSpecs, ListingStatus, SpecValue } from "../types/index.js";
+import { ListingVariant } from "../models/listingVariant.model.js";
 import { InferAttributes, Op, Order, WhereOptions } from "@sequelize/core";
+import { getRecursiveCategoryIds, resolveCategorySpecsSchema } from "../../category/utils/index.js";
+import { Location } from "../../location/models/location.model.js";
 import { Auth } from "@/modules/auth/model/auth.model.js";
 import { UserRole } from "@/types/index.js";
 import path from "path";
 import fs from "fs";
 import { logger } from "@/config/logger.js";
-import { Location } from "../models/location.model.js";
-import { sequelize } from "@/config/database.js";
-import { generateSlug } from "@/utils/slugify.js";
-import { getRecursiveCategoryIds } from "@/utils/getRecursiveCategoryIds.js";
-import { Review } from "../models/review.model.js";
-import { resolveCategorySpecsSchema } from "../utils/index.js";
+import { Review } from "../../reviews/models/review.model.js";
 
 class ListingService {
   async createListing(userId: string, data: CreateListingInput, images: Express.Multer.File[]) {
@@ -39,7 +38,6 @@ class ListingService {
     const thumbnailPath = imagePaths[thumbnailIndex];
 
     const minPrice = Math.min(...data.variants.map((v) => v.price));
-
     const slug = generateSlug(data.title);
 
     return await sequelize.transaction(async (transaction) => {
@@ -105,6 +103,9 @@ class ListingService {
       maxPrice,
       minPrice,
       search,
+      colorHex,
+      status,
+      userId,
     } = query;
 
     const offset = (page - 1) * limit;
@@ -128,17 +129,17 @@ class ListingService {
       where = { ...where, categoryId: { [Op.in]: categoryIds } };
     }
 
-    if (query.userId) {
-      where = { ...where, userId: query.userId };
+    if (userId) {
+      where = { ...where, userId };
 
-      if (query.status) {
-        where = { ...where, status: query.status };
+      if (status) {
+        where = { ...where, status };
       } else {
         delete (where as Record<string, unknown>).status;
       }
     } else {
-      if (query.status) {
-        where = { ...where, status: query.status };
+      if (status) {
+        where = { ...where, status };
       }
     }
 
@@ -161,8 +162,8 @@ class ListingService {
       where = { ...where, isAmazingOffer: true };
     }
 
-    if (query.colorHex) {
-      const hexList = query.colorHex
+    if (colorHex) {
+      const hexList = colorHex
         .split(",")
         .map((h) => h.trim())
         .filter(Boolean);
@@ -178,7 +179,7 @@ class ListingService {
     }
 
     let order: Order = [["createdAt", "DESC"]];
-    if (sort === "cheapest") order = [["minPrice", "ASC"]];
+    if (sort === "cheapest") order = [["minPrice", "DESC"]];
     else if (sort === "expensive") order = [["minPrice", "DESC"]];
     else if (sort === "top_rated") order = [["averageRating", "DESC"]];
 
@@ -501,64 +502,13 @@ class ListingService {
         status: ListingStatus.ACTIVE,
         [Op.or]: [
           { title: { [Op.like]: `%${query}%` } },
-          { description: { [Op.like]: `%${query}%` } },
+          { description: { [Op.like]: `%${query}` } },
         ],
       },
       attributes: ["id", "slug", "title", "thumbnail", "minPrice"],
       include: [{ model: Category, as: "category", attributes: ["slug"] }],
       limit: 5,
     });
-  }
-
-  async getCategoryFilters(categoryId?: string) {
-    let listingWhere: WhereOptions<InferAttributes<Listing>> = {
-      status: ListingStatus.ACTIVE,
-    };
-
-    if (categoryId) {
-      const categoryIds = await getRecursiveCategoryIds(categoryId);
-      listingWhere = { ...listingWhere, categoryId: { [Op.in]: categoryIds } };
-    }
-
-    const variants = await ListingVariant.findAll({
-      attributes: ["specs", "colorHex"],
-      include: [
-        {
-          model: Listing,
-          as: "listing",
-          attributes: [],
-          where: listingWhere,
-          required: true,
-        },
-      ],
-    });
-
-    const colorMap = new Map<string, string>();
-    const variantOptions: Record<string, Set<string>> = {};
-
-    for (const v of variants) {
-      const specs = (v.specs || {}) as Record<string, string>;
-
-      if (v.colorHex) {
-        const colorName = specs.color || specs["رنگ"] || v.colorHex;
-        if (!colorMap.has(v.colorHex.toLowerCase())) {
-          colorMap.set(v.colorHex.toLowerCase(), colorName);
-        }
-      }
-
-      for (const [key, val] of Object.entries(specs)) {
-        if (!val) continue;
-        if (!variantOptions[key]) variantOptions[key] = new Set();
-        variantOptions[key].add(val);
-      }
-    }
-
-    return {
-      colors: Array.from(colorMap.entries()).map(([hex, name]) => ({ hex, name })),
-      options: Object.fromEntries(
-        Object.entries(variantOptions).map(([k, set]) => [k, Array.from(set)]),
-      ),
-    };
   }
 }
 

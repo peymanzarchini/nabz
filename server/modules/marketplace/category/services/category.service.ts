@@ -3,7 +3,11 @@ import { Category } from "../models/category.model.js";
 import { CreateCategoryInput, UpdateCategoryInput } from "../validations/category.schema.js";
 
 import { CategoryStatus, CategoryWithSubs } from "../types/index.js";
-import { isInheritSchema, resolveAllInheritance } from "../utils/index.js";
+import { getRecursiveCategoryIds, isInheritSchema, resolveAllInheritance } from "../utils/index.js";
+import { InferAttributes, Op, WhereOptions } from "@sequelize/core";
+import { Listing } from "../../listing/models/listing.model.js";
+import { ListingStatus } from "../../listing/types/index.js";
+import { ListingVariant } from "../../listing/models/listingVariant.model.js";
 
 class CategoryService {
   private async validateCategoryDepth(parentId: string): Promise<void> {
@@ -206,6 +210,57 @@ class CategoryService {
 
     await category.destroy();
     return { message: "دسته‌بندی با موفقیت حذف شد." };
+  }
+
+  async getCategoryFilters(categoryId?: string) {
+    let listingWhere: WhereOptions<InferAttributes<Listing>> = {
+      status: ListingStatus.ACTIVE,
+    };
+
+    if (categoryId) {
+      const categoryIds = await getRecursiveCategoryIds(categoryId);
+      listingWhere = { ...listingWhere, categoryId: { [Op.in]: categoryIds } };
+    }
+
+    const variants = await ListingVariant.findAll({
+      attributes: ["specs", "colorHex"],
+      include: [
+        {
+          model: Listing,
+          as: "listing",
+          attributes: [],
+          where: listingWhere,
+          required: true,
+        },
+      ],
+    });
+
+    const colorMap = new Map<string, string>();
+    const variantOptions: Record<string, Set<string>> = {};
+
+    for (const v of variants) {
+      const specs = (v.specs || {}) as Record<string, string>;
+
+      if (v.colorHex) {
+        const colorName = specs.color || specs["رنگ"] || v.colorHex;
+        if (!colorMap.has(v.colorHex.toLowerCase())) {
+          colorMap.set(v.colorHex.toLowerCase(), colorName);
+        }
+      }
+
+      for (const [key, val] of Object.entries(specs)) {
+        if (!val) continue;
+        if (!variantOptions[key]) variantOptions[key] = new Set();
+        variantOptions[key].add(val);
+      }
+    }
+
+    return {
+      colors: Array.from(colorMap.entries()).map(([hex, name]) => ({ hex, name })),
+      options: Object.fromEntries(
+        Object.entries(variantOptions).map(([k, set]) => [k, Array.from(set)]),
+      ),
+    };
   }
 }
 

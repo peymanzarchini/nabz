@@ -7,9 +7,9 @@ import {
   NonAttribute,
 } from "@sequelize/core";
 import { sequelize } from "@/config/database.js";
-import { Listing } from "@/modules/marketplace/models/listing.model.js";
-import { ListingVariant } from "@/modules/marketplace/models/variant.model.js";
 import { Cart } from "./cart.model.js";
+import { Listing } from "@/modules/marketplace/listing/models/listing.model.js";
+import { ListingVariant } from "@/modules/marketplace/listing/models/listingVariant.model.js";
 
 export class CartItem extends Model<InferAttributes<CartItem>, InferCreationAttributes<CartItem>> {
   declare id: CreationOptional<string>;
