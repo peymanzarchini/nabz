@@ -7,9 +7,9 @@ import { ListingVariant } from "@/modules/marketplace/listing/models/listingVari
 import { Location } from "@/modules/marketplace/location/models/location.model.js";
 import { Conversation } from "@/modules/marketplace/models/conversation.model.js";
 import { Message } from "@/modules/marketplace/models/message.model.js";
-import { Order } from "@/modules/marketplace/models/order.model.js";
-import { OrderItem } from "@/modules/marketplace/models/orderItem.model.js";
-import { Review } from "@/modules/marketplace/models/review.model.js";
+import { Order } from "@/modules/marketplace/orders/models/order.model.js";
+import { OrderItem } from "@/modules/marketplace/orders/models/orderItem.model.js";
+import { Review } from "@/modules/marketplace/reviews/models/review.model.js";
 import { Wallet } from "@/modules/marketplace/wallet/models/wallet.model.js";
 import { WalletTransaction } from "@/modules/marketplace/wallet/models/walletTransaction.model.js";
 

@@ -1,8 +1,3 @@
-export enum ConversationStatus {
-  ACTIVE = "active",
-  CLOSED = "closed",
-}
-
 export enum OrderStatus {
   PENDING = "pending",
   PAID = "paid",

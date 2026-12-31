@@ -1,10 +1,10 @@
-import { Op } from "@sequelize/core";
-import { sequelize } from "@/config/database.js";
+import { HttpError } from "@/utils/httpError.js";
+import { Listing } from "../../listing/models/listing.model.js";
+import { SendMessageInput, StartConversationInput } from "../validations/conversation.schema.js";
 import { Conversation } from "../models/conversation.model.js";
 import { Message } from "../models/message.model.js";
-import { Listing } from "../models/listing.model.js";
-import { HttpError } from "@/utils/httpError.js";
-import { StartConversationInput, SendMessageInput } from "../validations/conversation.schema.js";
+import { sequelize } from "@/config/database.js";
+import { Op } from "@sequelize/core";
 import { Auth } from "@/modules/auth/model/auth.model.js";
 
 class ConversationService {
@@ -27,11 +27,7 @@ class ConversationService {
     if (!conversation) {
       conversation = await sequelize.transaction(async (t) => {
         const newConv = await Conversation.create(
-          {
-            listingId,
-            buyerId: userId,
-            sellerId,
-          },
+          { listingId, buyerId: userId, sellerId },
           { transaction: t },
         );
 
@@ -82,7 +78,7 @@ class ConversationService {
         [Op.or]: [{ buyerId: userId }, { sellerId: userId }],
       },
       include: [
-        { model: Listing, as: "listing", attributes: ["id", "title", "thumbnail"] },
+        { model: Listing, as: "listing", attributes: ["id", "title,thumnail"] },
         {
           model: Auth,
           as: "buyer",
@@ -96,11 +92,10 @@ class ConversationService {
       ],
       order: [["lastMessageAt", "DESC"]],
     });
-
     return conversations;
   }
 
-  async getConversationMessages(conversationId: string, userId: string) {
+  async getConversationMessage(conversationId: string, userId: string) {
     const conversation = await Conversation.findByPk(conversationId);
     if (!conversation) throw HttpError.notFound("گفت‌وگو یافت نشد.");
 
@@ -118,7 +113,6 @@ class ConversationService {
         },
       },
     );
-
     const messages = await Message.findAll({
       where: { conversationId },
       include: [{ model: Auth, as: "sender", attributes: ["id", "firstName", "lastName"] }],

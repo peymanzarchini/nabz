@@ -1,10 +1,10 @@
 import { sequelize } from "@/config/database.js";
 import { Review } from "../models/review.model.js";
-import { Listing } from "../models/listing.model.js";
-import { Auth } from "@/modules/auth/model/auth.model.js";
-import { HttpError } from "@/utils/httpError.js";
 import { CreateReviewInput, UpdateReviewStatusInput } from "../validations/review.schema.js";
+import { Listing } from "../../listing/models/listing.model.js";
+import { HttpError } from "@/utils/httpError.js";
 import { ReviewStatus } from "../types/index.js";
+import { Auth } from "@/modules/auth/model/auth.model.js";
 
 class ReviewService {
   async createReview(userId: string, listingId: string, data: CreateReviewInput) {
@@ -21,13 +21,13 @@ class ReviewService {
           where: { userId, listingId, parentId: null },
           transaction: t,
         });
+
         if (existingReview) {
           throw HttpError.conflict("شما قبلاً برای این آگهی نظر ثبت کرده‌اید.");
         }
       } else {
         const parentReview = await Review.findByPk(data.parentId, { transaction: t });
         if (!parentReview) throw HttpError.notFound("دیدگاه اصلی یافت نشد.");
-
         if (parentReview.parentId) {
           throw HttpError.badRequest(
             "شما نمی‌توانید به یک پاسخ، پاسخ دهید. فقط می‌توانید به دیدگاه اصلی پاسخ دهید.",
@@ -65,8 +65,11 @@ class ReviewService {
         status: ReviewStatus.APPROVED,
       },
       include: [
-        { model: Auth, as: "user", attributes: ["id", "firstName", "lastName", "avatar"] },
-
+        {
+          model: Auth,
+          as: "user",
+          attributes: ["id", "firstName", "lastName", "avatar"],
+        },
         {
           model: Review,
           as: "replies",
@@ -75,7 +78,7 @@ class ReviewService {
           include: [
             { model: Auth, as: "user", attributes: ["id", "firstName", "lastName", "avatar"] },
           ],
-          order: [["createdAt", "ASC"]],
+          order: [["createdAt", "DESC"]],
         },
       ],
       order: [["createdAt", "DESC"]],
@@ -91,10 +94,18 @@ class ReviewService {
       where: { status: ReviewStatus.PENDING },
       include: [
         { model: Auth, as: "user", attributes: ["id", "firstName", "lastName", "avatar"] },
-        { model: Listing, as: "listing", attributes: ["id", "title"] },
-        { model: Review, as: "parent", attributes: ["id", "comment"] },
+        {
+          model: Listing,
+          as: "listing",
+          attributes: ["id", "title"],
+        },
+        {
+          model: Review,
+          as: "parent",
+          attributes: ["id", "comment"],
+        },
       ],
-      order: [["createdAt", "ASC"]],
+      order: [["createdAt", "DESC"]],
       limit,
       offset,
       distinct: true,
@@ -115,7 +126,7 @@ class ReviewService {
 
   async updateReviewStatus(reviewId: string, data: UpdateReviewStatusInput) {
     const review = await Review.findByPk(reviewId);
-    if (!review) throw HttpError.notFound("دیدگاه یافت نشد.");
+    if (!review) throw HttpError.notFound("دیدگاه مورد نظر یافت نشد.");
 
     review.status = data.status;
 

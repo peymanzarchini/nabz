@@ -1,12 +1,12 @@
 import { HttpError } from "@/utils/httpError.js";
-import { cartService } from "./cart.service.js";
-import { walletService } from "./wallet.service.js";
+import { cartService } from "../../cart/services/cart.service.js";
+import { walletService } from "../../wallet/services/wallet.service.js";
 import { sequelize } from "@/config/database.js";
 import { Order } from "../models/order.model.js";
 import { OrderStatus } from "../types/index.js";
 import { OrderItem } from "../models/orderItem.model.js";
-import { Listing } from "../models/listing.model.js";
-import { ListingVariant } from "../models/variant.model.js";
+import { Listing } from "../../listing/models/listing.model.js";
+import { ListingVariant } from "../../listing/models/listingVariant.model.js";
 
 class OrderService {
   async checkout(userId: string, shippingAddress?: string, notes?: string) {
@@ -70,7 +70,6 @@ class OrderService {
           );
         }
       }
-
       await walletService.dedut(userId, totalAmount, order.id, `خرید سفارش ${orderNumber}`);
 
       await cartService.clearCart(userId);

@@ -9,22 +9,12 @@ import globalListingRoutes from "@/modules/marketplace/listing/routes/listingGlo
 import privateListingRoutes from "@/modules/marketplace/listing/routes/listingPrivate.routes.js";
 import moderatorListingRoutes from "@/modules/marketplace/listing/routes/listingModerator.routes.js";
 import adminListingRoutes from "@/modules/marketplace/listing/routes/listingAdmin.routes.js";
+import reviewRoutes from "@/modules/marketplace/reviews/routes/review.routes.js";
+import orderRoutes from "@/modules/marketplace/orders/routes/order.routes.js";
+import conversationRoutes from "@/modules/marketplace/routes/marketplace.routes.js";
 
 import { authenticate, moderatorAccess, adminOnly } from "@/middlewares/auth.middleware.js";
-import { validate } from "@/middlewares/validate.middleware.js";
-
-import { reviewController } from "../controller/review.controller.js";
-import { conversationController } from "../controller/conversation.controller.js";
-
-import {
-  getConversationMessagesSchema,
-  sendMessageSchema,
-  startConversationSchema,
-} from "../validations/conversation.schema.js";
-import { orderController } from "../controller/order.controller.js";
 import { listingController } from "../listing/controllers/listing.controller.js";
-import { checkoutSchema } from "../cart/validations/cart.schema.js";
-import { updateReviewStatusSchema } from "../reviews/validations/review.schema.js";
 
 const router = Router();
 
@@ -35,42 +25,18 @@ router.use("/listings", globalListingRoutes);
 router.use(authenticate);
 
 router.get("/stats", listingController.getDashboardStats);
-router.post(
-  "/conversations",
-  validate(startConversationSchema),
-  conversationController.startOrGetConversation,
-);
-router.get("/conversations", conversationController.getUserConversations);
-router.post(
-  "/conversations/:conversationId/messages",
-  validate(sendMessageSchema),
-  conversationController.sendMessage,
-);
-router.get(
-  "/conversations/:conversationId/messages",
-  validate(getConversationMessagesSchema),
-  conversationController.getConversationMessages,
-);
-
-router.get("/conversations/unread-count", conversationController.getUnreadCount);
+router.use("/conversation", conversationRoutes);
 
 router.use("/listings", privateListingRoutes);
 
 router.use("/wallet", walletRoutes);
 router.use("/cart", cartRoutes);
 
-router.post("/orders/checkout", validate(checkoutSchema), orderController.checkout);
-router.get("/orders", orderController.getOrders);
-router.get("/orders/:id", orderController.getOrderById);
+router.use("/orders", orderRoutes);
 
 router.use(moderatorAccess);
 
-router.get("/reviews/pending", reviewController.getPendingReviews);
-router.patch(
-  "/reviews/:id/status",
-  validate(updateReviewStatusSchema),
-  reviewController.updateReviewStatus,
-);
+router.use("/reviews", reviewRoutes);
 
 router.use("/listings", moderatorListingRoutes);
 

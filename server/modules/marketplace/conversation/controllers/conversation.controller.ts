@@ -35,7 +35,6 @@ class ConversationController {
           io.to(conversationId).emit("receive_message", message);
         }
       }
-
       res.success("پیام ارسال شد.", message);
     } catch (error) {
       next(error);
@@ -54,10 +53,7 @@ class ConversationController {
   async getConversationMessages(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const conversationId = req.params.conversationId as string;
-      const result = await conversationService.getConversationMessages(
-        conversationId,
-        req.user!.id,
-      );
+      const result = await conversationService.getConversationMessage(conversationId, req.user!.id);
       res.success("لیست پیام‌ها.", result);
     } catch (error) {
       next(error);
